@@ -1,0 +1,67 @@
+---
+// Two-step booking card. Step 1 is a single tap (low commitment), step 2 asks for contact details.
+interface Props { id: string; title?: string }
+const { id, title = 'Book your free consultation and 3D scan' } = Astro.props;
+const options = [
+  ['One tooth', 'Single implant and crown'],
+  ['A few teeth', 'Implants or an implant bridge'],
+  ['All upper or lower teeth', 'Full arch on implants'],
+  ['Not sure yet', "We'll work it out together"],
+];
+---
+<form class="booking rounded-[1.5rem] bg-white p-5 sm:p-7 shadow-[0_1px_0_rgba(22,33,42,0.04),0_24px_60px_-28px_rgba(22,33,42,0.35)] ring-1 ring-line" novalidate data-booking id={id} aria-labelledby={`${id}-title`}>
+  <div class="flex items-center justify-between gap-4 mb-5">
+    <p id={`${id}-title`} class="display text-step-1">{title}</p>
+    <p class="shrink-0 text-step--1 text-slate-soft" data-step-label>1 of 2</p>
+  </div>
+  <div class="h-1 rounded-full bg-chalk mb-6 overflow-hidden" aria-hidden="true"><div class="h-full w-1/2 rounded-full bg-saffron transition-[width] duration-500" data-progress></div></div>
+
+  <fieldset data-step="1">
+    <legend class="font-medium mb-3">How many teeth are you looking to replace?</legend>
+    <div class="grid gap-2.5">
+      {options.map(([label, hint]) => (
+        <button type="button" class="choice" data-choice={label} aria-pressed="false">
+          <span><span class="block font-medium">{label}</span><span class="block text-step--1 text-slate-soft">{hint}</span></span>
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      ))}
+    </div>
+  </fieldset>
+
+  <fieldset data-step="2" hidden>
+    <legend class="sr-only">Your details</legend>
+    <p class="mb-4 text-step--1 text-slate-soft">Replacing: <strong class="font-medium text-slate" data-picked></strong> · <button type="button" class="underline underline-offset-4" data-back>Change</button></p>
+    <input type="hidden" name="teeth" />
+    <div class="space-y-4">
+      <div>
+        <label class="label" for={`${id}-name`}>Your name</label>
+        <input class="field" id={`${id}-name`} name="name" type="text" autocomplete="name" required />
+        <p class="hidden mt-1.5 text-step--1 text-[#9a3412]" data-err="name">Enter your name so we know who to ask for.</p>
+      </div>
+      <div>
+        <label class="label" for={`${id}-phone`}>Phone number</label>
+        <input class="field" id={`${id}-phone`} name="phone" type="tel" inputmode="tel" autocomplete="tel" required />
+        <p class="hidden mt-1.5 text-step--1 text-[#9a3412]" data-err="phone">Enter a UK phone number, for example 07700 900123.</p>
+      </div>
+      <div>
+        <label class="label" for={`${id}-time`}>Best time to call</label>
+        <select class="field" id={`${id}-time`} name="time">
+          <option>Morning (9am to 12pm)</option>
+          <option>Afternoon (12pm to 5pm)</option>
+          <option>Evening (5pm to 7pm)</option>
+        </select>
+      </div>
+    </div>
+    <button type="submit" class="btn-primary w-full mt-6">Book my free consultation</button>
+  </fieldset>
+
+  <div data-done hidden role="status" tabindex="-1">
+    <p class="display text-step-2">Thanks. We'll call you <span data-done-time>soon</span>.</p>
+    <p class="mt-3 text-slate-soft">A treatment coordinator will ring within one working day to book your consultation and 3D scan. Nothing to pay, nothing to prepare.</p>
+  </div>
+
+  <p class="mt-5 flex items-start gap-2 text-step--1 text-slate-soft" data-reassure>
+    <svg class="mt-1 shrink-0" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+    No obligation and no hard sell. One free consultation and scan per new patient.
+  </p>
+</form>
