@@ -1,0 +1,40 @@
+---
+interface Props { id: string; heading?: string }
+const { id, heading = 'Book your free consultation and 3D scan' } = Astro.props;
+---
+<form class="lead-form rounded-xl bg-white p-5 sm:p-6 ring-1 ring-line" novalidate data-form id={id} aria-labelledby={`${id}-title`}>
+  <div data-fields>
+    <h2 id={`${id}-title`} class="text-step-1 font-semibold mb-1">{heading}</h2>
+    <p class="text-step--1 text-slate-soft mb-5">Takes 20 seconds. We call you back to pick a time.</p>
+
+    <div class="space-y-4">
+      <div>
+        <label class="label" for={`${id}-name`}>Your name</label>
+        <input class="field" id={`${id}-name`} name="name" type="text" autocomplete="name" required />
+        <p class="err hidden mt-1 text-step--1 text-[#9a3412]" data-err="name">Enter your name so we know who to ask for.</p>
+      </div>
+      <div>
+        <label class="label" for={`${id}-phone`}>Phone number</label>
+        <input class="field" id={`${id}-phone`} name="phone" type="tel" inputmode="tel" autocomplete="tel" required />
+        <p class="err hidden mt-1 text-step--1 text-[#9a3412]" data-err="phone">Enter a UK phone number, for example 07700 900123.</p>
+      </div>
+      <div>
+        <label class="label" for={`${id}-time`}>Best time to call</label>
+        <select class="field" id={`${id}-time`} name="time">
+          <option>Morning (9am to 12pm)</option>
+          <option>Afternoon (12pm to 5pm)</option>
+          <option>Evening (5pm to 7pm)</option>
+        </select>
+      </div>
+    </div>
+
+    <button type="submit" class="btn-primary mt-6">Book my free consultation</button>
+    <p class="mt-3 text-step--1 text-slate-soft">No obligation and no pressure. One free consultation and scan per new patient.</p>
+  </div>
+
+  <div data-done class="hidden" role="status" tabindex="-1">
+    <p class="eyebrow mb-2">Request received</p>
+    <h2 class="text-step-2 font-semibold mb-3">Thanks. We'll call you <span data-done-time>soon</span>.</h2>
+    <p class="text-slate-soft">A treatment coordinator will ring within one working day to book your consultation and 3D scan. Nothing to pay, nothing to prepare.</p>
+  </div>
+</form>
