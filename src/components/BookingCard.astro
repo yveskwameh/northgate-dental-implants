@@ -1,7 +1,8 @@
 ---
 // Two-step booking card. Step 1 is a single tap (low commitment), step 2 asks for contact details.
-interface Props { id: string; title?: string; flat?: boolean }
-const { id, title = 'Book your free consultation and 3D scan', flat = false } = Astro.props;
+// Built for conversion: next available date, social proof, and what happens next, all next to the form.
+interface Props { id: string; title?: string; flat?: boolean; compact?: boolean }
+const { id, title = 'Book your free consultation and 3D scan', flat = false, compact = false } = Astro.props;
 const options = [
   ['One tooth', 'Single implant and crown'],
   ['A few teeth', 'Implants or an implant bridge'],
@@ -9,16 +10,20 @@ const options = [
   ['Not sure yet', "We'll work it out together"],
 ];
 ---
-<form class:list={['booking bg-white', flat ? '' : 'rounded-[1.5rem] p-5 sm:p-7 ring-1 ring-line shadow-[0_30px_80px_-40px_rgba(18,27,34,0.35)]']} novalidate data-booking id={id} aria-labelledby={`${id}-title`}>
-  <div class="flex items-center justify-between gap-4 mb-4">
+<form class:list={['booking bg-white', flat ? '' : 'rounded-[1.5rem] p-5 sm:p-7 shadow-[0_30px_80px_-40px_rgba(18,27,34,0.35)]']} novalidate data-booking id={id} aria-labelledby={`${id}-title`}>
+  <div class="flex items-start justify-between gap-4 mb-2">
     <p id={`${id}-title`} class="display text-step-1">{title}</p>
-    <p class="shrink-0 text-step--1 text-slate-soft" data-step-label>1 of 2</p>
+    <p class="shrink-0 pt-1 text-step--1 text-slate-soft" data-step-label>1 of 2</p>
   </div>
-  <div class="h-1 rounded-full bg-cloud mb-6 overflow-hidden" aria-hidden="true"><div class="h-full w-1/2 rounded-full bg-saffron transition-[width] duration-500" data-progress></div></div>
+  <p class="mb-4 inline-flex items-center gap-2 rounded-full bg-saffron-wash px-3 py-1 text-[0.85rem]">
+    <span class="relative flex h-2 w-2"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#2f9e6b] opacity-60"></span><span class="relative inline-flex h-2 w-2 rounded-full bg-[#2f9e6b]"></span></span>
+    Next free consultation: <strong class="font-medium" data-next-slot>this week</strong>
+  </p>
+  <div class="h-1 rounded-full bg-cloud mb-5 overflow-hidden" aria-hidden="true"><div class="h-full w-1/2 rounded-full bg-saffron transition-[width] duration-500" data-progress></div></div>
 
   <fieldset data-step="1">
     <legend class="font-medium mb-3">How many teeth are you looking to replace?</legend>
-    <div class="grid gap-2.5">
+    <div class="grid gap-2">
       {options.map(([label, hint]) => (
         <button type="button" class="choice" data-choice={label} aria-pressed="false">
           <span><span class="block font-medium">{label}</span><span class="block text-step--1 text-slate-soft">{hint}</span></span>
@@ -32,7 +37,8 @@ const options = [
     <legend class="sr-only">Your details</legend>
     <p class="mb-4 text-step--1 text-slate-soft">Replacing: <strong class="font-medium text-slate" data-picked></strong> · <button type="button" class="underline underline-offset-4" data-back>Change</button></p>
     <input type="hidden" name="teeth" />
-    <div class="space-y-4">
+    <input type="hidden" name="estimate" />
+    <div class="space-y-3.5">
       <div>
         <label class="label" for={`${id}-name`}>Your name</label>
         <input class="field" id={`${id}-name`} name="name" type="text" autocomplete="name" required />
@@ -40,28 +46,37 @@ const options = [
       </div>
       <div>
         <label class="label" for={`${id}-phone`}>Phone number</label>
-        <input class="field" id={`${id}-phone`} name="phone" type="tel" inputmode="tel" autocomplete="tel" required />
+        <input class="field" id={`${id}-phone`} name="phone" type="tel" inputmode="tel" autocomplete="tel" required aria-describedby={`${id}-phone-hint`} />
+        <p id={`${id}-phone-hint`} class="mt-1.5 text-[0.82rem] text-slate-soft">Only used to arrange your visit. No marketing calls.</p>
         <p class="hidden mt-1.5 text-step--1 text-[#9a3412]" data-err="phone">Enter a UK phone number, for example 07700 900123.</p>
       </div>
-      <div>
-        <label class="label" for={`${id}-time`}>Best time to call</label>
-        <select class="field" id={`${id}-time`} name="time">
-          <option>Morning (9am to 12pm)</option>
-          <option>Afternoon (12pm to 5pm)</option>
-          <option>Evening (5pm to 7pm)</option>
-        </select>
-      </div>
+      <fieldset>
+        <legend class="label">Best time to call</legend>
+        <div class="grid grid-cols-3 gap-2">
+          {['Morning', 'Afternoon', 'Evening'].map((t, i) => (
+            <label class="cursor-pointer">
+              <input type="radio" name="time" value={t} class="peer sr-only" checked={i === 0} />
+              <span class="block rounded-full py-2.5 text-center text-step--1 font-medium ring-1 ring-line transition-colors peer-checked:bg-slate peer-checked:text-white peer-checked:ring-slate peer-focus-visible:outline-3 peer-focus-visible:outline-saffron">{t}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
     </div>
-    <button type="submit" class="btn-primary w-full mt-6">Book my free consultation</button>
+    <button type="submit" class="btn-primary w-full mt-5">Book my free consultation</button>
   </fieldset>
 
   <div data-done hidden role="status" tabindex="-1">
-    <p class="display text-step-2">Thanks. We'll call you <span data-done-time>soon</span>.</p>
-    <p class="mt-3 text-slate-soft">A treatment coordinator will ring within one working day to book your consultation and 3D scan. Nothing to pay, nothing to prepare.</p>
+    <p class="display text-step-2">Thanks, you're booked in for a call <span data-done-time>soon</span>.</p>
+    <ol class="mt-5 space-y-3 text-step--1">
+      <li class="flex gap-3"><span class="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-saffron text-ink text-[0.75rem] font-medium">1</span>A treatment coordinator calls you within one working day.</li>
+      <li class="flex gap-3"><span class="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-cloud text-[0.75rem] font-medium">2</span>You pick a consultation time that suits you.</li>
+      <li class="flex gap-3"><span class="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-cloud text-[0.75rem] font-medium">3</span>You come in for your consultation and 3D scan. Nothing to pay.</li>
+    </ol>
   </div>
 
-  <p class="mt-5 flex items-start gap-2 text-step--1 text-slate-soft" data-reassure>
-    <svg class="mt-1 shrink-0" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
-    No obligation and no hard sell. One free consultation and scan per new patient.
-  </p>
+  <div class:list={["mt-5 rounded-2xl bg-cloud p-4", compact && "hidden"]} data-reassure>
+    <p class="flex items-center gap-2 text-step--1"><span class="stars" aria-hidden="true">★★★★★</span><strong class="font-medium">4.9</strong><span class="text-slate-soft">from 312 Google reviews</span></p>
+    <p class="mt-1.5 text-[0.85rem] text-slate-soft">"Dr Reyes showed me my scan on screen and explained exactly why I was suitable. No hard sell at all." Anita, 51</p>
+  </div>
+  <p class="mt-3 text-[0.8rem] text-slate-soft" data-reassure>No obligation. One free consultation and scan per new patient. GDC-registered implant dentist.</p>
 </form>

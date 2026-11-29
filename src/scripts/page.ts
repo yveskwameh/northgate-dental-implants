@@ -1,4 +1,4 @@
-// Northgate v3: smooth scrolling (Lenis), scroll animation (GSAP + ScrollTrigger) and all page interactions.
+// Northgate v4: smooth scrolling (Lenis), scroll animation (GSAP + ScrollTrigger), interactions and booking tracking.
 // Everything animated is skipped when the visitor prefers reduced motion; the page then works as a plain static page.
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -6,10 +6,29 @@ import Lenis from 'lenis';
 
 gsap.registerPlugin(ScrollTrigger);
 
+declare global { interface Window { dataLayer: Record<string, unknown>[] } }
+
 const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s)!;
 const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)];
 const gbp = (n: number, dp = 0) => '£' + n.toLocaleString('en-GB', { minimumFractionDigits: dp, maximumFractionDigits: dp });
+const track = (event: string, data: Record<string, unknown> = {}) => { (window.dataLayer = window.dataLayer || []).push({ event, ...data }); };
 const EASE = 'power4.out';
+const PRICE = 2250;
+const APR = 0.099;
+
+const monthly = (p: number, apr: number, n: number) => {
+  if (apr === 0) return p / n;
+  const r = Math.pow(1 + apr, 1 / 12) - 1;
+  return (p * r) / (1 - Math.pow(1 + r, -n));
+};
+
+// Next free consultation: the first weekday at least two days from today
+function nextSlot() {
+  const d = new Date();
+  d.setDate(d.getDate() + 2);
+  while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1);
+  return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+}
 
 export function initPage() {
   const reduced = document.documentElement.classList.contains('rm');
@@ -17,7 +36,7 @@ export function initPage() {
 
   // ---------- Smooth scrolling ----------
   if (!reduced) {
-    lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1 });
+    lenis = new Lenis({ lerp: 0.1 });
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add((t) => lenis!.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);
@@ -31,36 +50,16 @@ export function initPage() {
     }),
   );
 
-  // ---------- Booking drawer ----------
-  const drawer = $('[data-drawer]');
-  const panel = $('[data-drawer-panel]');
-  const overlay = $('[data-drawer-overlay]');
-  let lastFocus: HTMLElement | null = null;
-  const openDrawer = () => {
-    lastFocus = document.activeElement as HTMLElement;
-    drawer.classList.remove('invisible');
-    drawer.setAttribute('aria-hidden', 'false');
-    requestAnimationFrame(() => {
-      overlay.classList.replace('opacity-0', 'opacity-100');
-      panel.style.translate = '0 0';
-    });
-    lenis?.stop();
-    setTimeout(() => $<HTMLElement>('[data-choice]', panel).focus(), 350);
-  };
-  const closeDrawer = () => {
-    overlay.classList.replace('opacity-100', 'opacity-0');
-    panel.style.translate = '';
-    drawer.setAttribute('aria-hidden', 'true');
-    setTimeout(() => drawer.classList.add('invisible'), 500);
-    lenis?.start();
-    lastFocus?.focus();
-  };
-  $$('[data-open-booking]').forEach((b) => b.addEventListener('click', openDrawer));
-  $$('[data-close-booking]').forEach((b) => b.addEventListener('click', closeDrawer));
-  overlay.addEventListener('click', closeDrawer);
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && drawer.getAttribute('aria-hidden') === 'false') closeDrawer(); });
+  // ---------- Call tracking ----------
+  $$<HTMLAnchorElement>('[data-call]').forEach((a) => a.addEventListener('click', () => track('call_click', { location: a.dataset.call })));
+
+  // ---------- Next available slot (shown in every booking card) ----------
+  const slot = nextSlot();
+  $$('[data-next-slot]').forEach((el) => (el.textContent = slot));
 
   // ---------- Booking cards (two steps) ----------
+  type Card = { form: HTMLFormElement; pick: (choice: string) => void; setEstimate: (text: string) => void };
+  const cards = new Map<string, Card>();
   $$<HTMLFormElement>('[data-booking]').forEach((form) => {
     const step1 = $('[data-step="1"]', form);
     const step2 = $('[data-step="2"]', form);
@@ -68,19 +67,20 @@ export function initPage() {
     const label = $('[data-step-label]', form);
     const bar = $('[data-progress]', form);
     const err = (k: string, on: boolean) => $(`[data-err="${k}"]`, form).classList.toggle('hidden', !on);
-    const goTo = (n: 1 | 2) => {
+    const goTo = (n: 1 | 2, focus = true) => {
       step1.hidden = n !== 1; step2.hidden = n !== 2;
       label.textContent = `${n} of 2`; bar.style.width = n === 1 ? '50%' : '100%';
-      const target = n === 2 ? $<HTMLInputElement>('[name="name"]', form) : $<HTMLElement>('[data-choice]', form);
-      target.focus({ preventScroll: true });
+      if (focus) (n === 2 ? $<HTMLInputElement>('[name="name"]', form) : $<HTMLElement>('[data-choice]', form)).focus({ preventScroll: true });
       if (!reduced) gsap.fromTo(n === 2 ? step2 : step1, { autoAlpha: 0, x: n === 2 ? 24 : -24 }, { autoAlpha: 1, x: 0, duration: 0.5, ease: EASE });
     };
-    $$<HTMLButtonElement>('[data-choice]', form).forEach((b) => b.addEventListener('click', () => {
-      $$('[data-choice]', form).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      $<HTMLInputElement>('[name="teeth"]', form).value = b.dataset.choice!;
-      $('[data-picked]', form).textContent = b.dataset.choice!.toLowerCase();
-      goTo(2);
-    }));
+    const pick = (choice: string, focus = true) => {
+      $$('[data-choice]', form).forEach((x) => x.setAttribute('aria-pressed', String((x as HTMLElement).dataset.choice === choice)));
+      $<HTMLInputElement>('[name="teeth"]', form).value = choice;
+      $('[data-picked]', form).textContent = choice.toLowerCase();
+      track('booking_step1', { form: form.id, choice });
+      goTo(2, focus);
+    };
+    $$<HTMLButtonElement>('[data-choice]', form).forEach((b) => b.addEventListener('click', () => pick(b.dataset.choice!)));
     $('[data-back]', form).addEventListener('click', () => goTo(1));
     form.addEventListener('input', (e) => { const t = e.target as HTMLInputElement; if (t.name === 'name' || t.name === 'phone') err(t.name, false); });
     form.addEventListener('submit', (e) => {
@@ -92,88 +92,96 @@ export function initPage() {
       err('name', !nameOk); err('phone', !phoneOk);
       if (!nameOk) return $<HTMLElement>('[name="name"]', form).focus();
       if (!phoneOk) return $<HTMLElement>('[name="phone"]', form).focus();
-      $('[data-done-time]', form).textContent = 'in the ' + String(d.get('time')).split(' (')[0].toLowerCase();
+      $('[data-done-time]', form).textContent = 'in the ' + String(d.get('time') || 'morning').toLowerCase();
       step2.hidden = true; done.hidden = false; label.textContent = 'Done'; bar.style.width = '100%';
-      $('[data-reassure]', form).classList.add('hidden');
+      $$('[data-reassure]', form).forEach((r) => r.classList.add('hidden'));
+      track('booking_submit', { form: form.id, teeth: d.get('teeth'), time: d.get('time'), estimate: d.get('estimate') || undefined });
       done.focus();
       if (!reduced) gsap.from(done, { autoAlpha: 0, y: 16, duration: 0.6, ease: EASE });
     });
+    cards.set(form.id, { form, pick: (c) => pick(c, false), setEstimate: (t) => ($<HTMLInputElement>('[name="estimate"]', form).value = t) });
   });
 
-  // ---------- What's included: tabs that swap the image card (hover on desktop, tap anywhere) ----------
-  const tabs = $$<HTMLButtonElement>('[data-tab]');
-  const showTab = (i: string) => {
-    tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === i)));
-    $$('[data-panel]').forEach((p) => (p.dataset.on = String(p.dataset.panel === i)));
+  // ---------- Booking drawer ----------
+  const drawer = $('[data-drawer]');
+  const panel = $('[data-drawer-panel]');
+  const overlay = $('[data-drawer-overlay]');
+  const note = $('[data-estimate-note]');
+  const drawerCard = cards.get('drawer-form')!;
+  let lastFocus: HTMLElement | null = null;
+  const openDrawer = (opts: { source?: string; choice?: string; estimate?: string } = {}) => {
+    lastFocus = document.activeElement as HTMLElement;
+    drawer.classList.remove('invisible');
+    drawer.setAttribute('aria-hidden', 'false');
+    note.hidden = !opts.estimate;
+    if (opts.estimate) { note.textContent = `Your estimate: ${opts.estimate}`; drawerCard.setEstimate(opts.estimate); }
+    if (opts.choice) drawerCard.pick(opts.choice);
+    requestAnimationFrame(() => { overlay.classList.replace('opacity-0', 'opacity-100'); panel.style.translate = '0 0'; });
+    lenis?.stop();
+    track('booking_open', { source: opts.source || 'unknown' });
+    setTimeout(() => (opts.choice ? $<HTMLElement>('[name="name"]', panel) : $<HTMLElement>('[data-choice]', panel)).focus(), 380);
   };
-  tabs.forEach((t) => {
-    t.addEventListener('click', () => showTab(t.dataset.tab!));
-    t.addEventListener('mouseenter', () => { if (matchMedia('(hover: hover)').matches) showTab(t.dataset.tab!); });
-    t.addEventListener('keydown', (e) => {
-      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-      e.preventDefault();
-      const n = (Number(t.dataset.tab) + (e.key === 'ArrowDown' ? 1 : -1) + tabs.length) % tabs.length;
-      tabs[n].focus(); showTab(String(n));
-    });
-  });
+  const closeDrawer = () => {
+    overlay.classList.replace('opacity-100', 'opacity-0');
+    panel.style.translate = '';
+    drawer.setAttribute('aria-hidden', 'true');
+    setTimeout(() => drawer.classList.add('invisible'), 500);
+    lenis?.start();
+    lastFocus?.focus();
+  };
+  let estimateText = '';
+  $$<HTMLElement>('[data-open-booking]').forEach((b) =>
+    b.addEventListener('click', () => openDrawer({ source: b.dataset.source, estimate: b.hasAttribute('data-with-estimate') ? estimateText : undefined })),
+  );
+  $$<HTMLButtonElement>('[data-quick]').forEach((b) => b.addEventListener('click', () => openDrawer({ source: 'hero-quick', choice: b.dataset.quick })));
+  $$('[data-close-booking]').forEach((b) => b.addEventListener('click', closeDrawer));
+  overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && drawer.getAttribute('aria-hidden') === 'false') closeDrawer(); });
 
-  // ---------- Scan pins: cycle on their own until the visitor picks one ----------
-  const findings = $$<HTMLButtonElement>('[data-finding]');
+  // ---------- Scan: chips and pins choose a finding; cycles on its own until the visitor picks one ----------
+  const chips = $$<HTMLButtonElement>('[data-finding]');
   let scanTimer = 0, scanIndex = 0, scanTouched = false;
   const showFinding = (i: number) => {
     scanIndex = i;
-    findings.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.finding) === i)));
+    chips.forEach((b) => b.setAttribute('aria-selected', String(Number(b.dataset.finding) === i)));
     $$('[data-pin]').forEach((p) => (p.dataset.on = String(Number(p.dataset.pin) === i)));
+    $$('[data-finding-card]').forEach((c) => (c.dataset.on = String(Number(c.dataset.findingCard) === i)));
   };
-  findings.forEach((b) => b.addEventListener('click', () => { scanTouched = true; clearInterval(scanTimer); showFinding(Number(b.dataset.finding)); }));
+  const touch = (i: number) => { scanTouched = true; clearInterval(scanTimer); showFinding(i); };
+  chips.forEach((b) => b.addEventListener('click', () => touch(Number(b.dataset.finding))));
+  $$<HTMLButtonElement>('[data-pin]').forEach((b) => b.addEventListener('click', () => touch(Number(b.dataset.pin))));
 
   // ---------- Price estimator ----------
   const calc = document.querySelector<HTMLElement>('[data-calc]');
   if (calc) {
-    const monthly = (p: number, apr: number, n: number) => {
-      if (apr === 0) return p / n;
-      const r = Math.pow(1 + apr, 1 / 12) - 1;
-      return (p * r) / (1 - Math.pow(1 + r, -n));
+    let teeth = 1, plan = 12, shown = 187.5;
+    const headline = $('[data-headline]', calc);
+    const update = () => {
+      const total = teeth * PRICE;
+      const full = plan === 0;
+      const value = full ? total : Math.round(monthly(total, plan === 12 ? 0 : APR, plan) * 100) / 100;
+      const dp = full ? 0 : 2;
+      if (reduced) headline.textContent = gbp(value, dp);
+      else { const o = { v: shown }; gsap.to(o, { v: value, duration: 0.6, ease: 'power3.out', onUpdate: () => (headline.textContent = gbp(o.v, dp)) }); }
+      shown = value;
+      $('[data-per]', calc).textContent = full ? '' : '/mo';
+      $('[data-headline-label]', calc).textContent = full ? 'Your total' : 'Your monthly payment';
+      $('[data-sum-teeth]', calc).textContent = `${teeth} ${teeth === 1 ? 'implant' : 'implants'} with ${teeth === 1 ? 'crown' : 'crowns'}`;
+      const payable = full ? total : value * plan;
+      $('[data-sum-total]', calc).textContent = gbp(payable, plan === 12 || full ? 0 : 2);
+      $('[data-sum-plan]', calc).textContent = full ? 'Paid in full' : plan === 12 ? '12 months at 0% APR' : `${plan} months at 9.9% APR`;
+      estimateText = full ? `${teeth} ${teeth === 1 ? 'implant' : 'implants'}, ${gbp(total)} paid in full` : `${teeth} ${teeth === 1 ? 'implant' : 'implants'}, ${gbp(value, 2)} a month over ${plan} months`;
     };
-    const totalEl = $('[data-total]', calc);
-    let shown = 2250;
-    const update = (teeth: number) => {
-      const total = teeth * 2250;
-      if (reduced) totalEl.textContent = gbp(total);
-      else { const o = { v: shown }; gsap.to(o, { v: total, duration: 0.7, ease: 'power3.out', onUpdate: () => (totalEl.textContent = gbp(Math.round(o.v))) }); }
-      shown = total;
-      $('[data-m12]', calc).textContent = gbp(total / 12, 2);
-      $('[data-t12]', calc).textContent = gbp(total);
-      for (const n of [36, 60]) {
-        const m = Math.round(monthly(total, 0.099, n) * 100) / 100;
-        $(`[data-m${n}]`, calc).textContent = gbp(m, 2);
-        $(`[data-t${n}]`, calc).textContent = gbp(m * n, 2);
-      }
-    };
-    $('[data-rep]', calc).textContent = gbp(Math.round(monthly(2250, 0.099, 36) * 100) / 100, 2);
+    $('[data-rep]', calc).textContent = gbp(Math.round(monthly(PRICE, APR, 36) * 100) / 100, 2);
     $$<HTMLButtonElement>('[data-n]', calc).forEach((b) => b.addEventListener('click', () => {
       $$('[data-n]', calc).forEach((x) => x.setAttribute('aria-checked', String(x === b)));
-      update(Number(b.dataset.n));
+      teeth = Number(b.dataset.n); update();
     }));
-    update(1);
-  }
-
-  // ---------- Patient stories: previous / next, swipe on touch ----------
-  const storyWrap = document.querySelector<HTMLElement>('[data-stories]');
-  if (storyWrap) {
-    const count = $$('[data-story]', storyWrap).length;
-    let cur = 0;
-    const show = (i: number) => {
-      cur = (i + count) % count;
-      $$('[data-story]', storyWrap).forEach((s) => { const on = Number(s.dataset.story) === cur; s.dataset.on = String(on); s.setAttribute('aria-hidden', String(!on)); });
-      $$('[data-story-img]', storyWrap).forEach((s) => (s.dataset.on = String(Number(s.dataset.storyImg) === cur)));
-      $('[data-story-n]', storyWrap).textContent = String(cur + 1).padStart(2, '0');
-    };
-    $('[data-prev]', storyWrap).addEventListener('click', () => show(cur - 1));
-    $('[data-next]', storyWrap).addEventListener('click', () => show(cur + 1));
-    let x0: number | null = null;
-    storyWrap.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') x0 = e.clientX; });
-    storyWrap.addEventListener('pointerup', (e) => { if (x0 === null) return; const dx = e.clientX - x0; if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1)); x0 = null; });
+    $$<HTMLButtonElement>('[data-plan]', calc).forEach((b) => b.addEventListener('click', () => {
+      $$('[data-plan]', calc).forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+      plan = Number(b.dataset.plan); update();
+    }));
+    update();
   }
 
   // ---------- FAQ: only one answer open at a time ----------
@@ -190,19 +198,13 @@ export function initPage() {
 
   // ---------- Sticky mobile CTA ----------
   const sticky = $('[data-sticky]');
-  const heroCta = $('[data-hero-cta]');
-  const book = $('#book');
-  const vis = new Map<Element, boolean>([[heroCta, true], [book, false]]);
-  new IntersectionObserver((es) => {
+  const vis = new Map<Element, boolean>();
+  const io = new IntersectionObserver((es) => {
     es.forEach((e) => vis.set(e.target, e.isIntersecting));
     sticky.classList.toggle('translate-y-[120%]', [...vis.values()].some(Boolean));
-  }).observe(heroCta);
-  new IntersectionObserver((es) => {
-    es.forEach((e) => vis.set(e.target, e.isIntersecting));
-    sticky.classList.toggle('translate-y-[120%]', [...vis.values()].some(Boolean));
-  }, { threshold: 0.15 }).observe(book);
+  }, { threshold: 0.1 });
+  [$('[data-hero-cta]'), $('#book')].forEach((el) => { vis.set(el, el === $('[data-hero-cta]')); io.observe(el); });
 
-  // ---------- Counters (static when reduced) ----------
   const fmtCount = (el: HTMLElement, v: number) => {
     const dp = Number(el.dataset.dp || 0);
     el.textContent = v.toLocaleString('en-GB', { minimumFractionDigits: dp, maximumFractionDigits: dp });
@@ -211,41 +213,42 @@ export function initPage() {
   if (reduced) {
     $$('[data-sw]').forEach((w) => (w.style.opacity = '1'));
     $('[data-intro]').remove();
-    scanTimer = window.setInterval(() => { if (!scanTouched) showFinding((scanIndex + 1) % findings.length); }, 3500);
+    scanTimer = window.setInterval(() => { if (!scanTouched) showFinding((scanIndex + 1) % chips.length); }, 4000);
     return;
   }
 
   // ================= MOTION (only when allowed) =================
 
-  // Split headings marked data-anim="words" into masked words
   $$('[data-anim="words"]').forEach((el) => {
     el.innerHTML = el.textContent!.trim().split(/\s+/).map((w) => `<span class="w"><span>${w}</span></span>`).join(' ');
-  });
-
-  // Scroll-in reveals
-  $$('[data-anim="words"]').forEach((el) => {
     gsap.set(el, { autoAlpha: 1 });
     gsap.from($$('.w > span', el), { yPercent: 110, duration: 1, ease: EASE, stagger: 0.05, scrollTrigger: { trigger: el, start: 'top 85%' } });
   });
-  $$('[data-anim="rise"]').forEach((el) => {
-    if (el.closest('.screen')?.querySelector('[data-hero-type]')) return; // hero items run in the intro timeline
+  const inHero = (el: Element) => !!el.closest('.screen')?.querySelector('[data-hero-type]');
+  $$('[data-anim="rise"]').filter((el) => !inHero(el)).forEach((el) => {
     gsap.fromTo(el, { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 1, ease: EASE, scrollTrigger: { trigger: el, start: 'top 88%' } });
   });
   $$('[data-anim="clip"]').forEach((el) => {
-    gsap.fromTo(el, { autoAlpha: 1, clipPath: 'inset(18% 10% 18% 10% round 1.25rem)' }, { clipPath: 'inset(0% 0% 0% 0% round 1.25rem)', duration: 1.3, ease: 'power3.inOut', scrollTrigger: { trigger: el, start: 'top 80%' } });
+    gsap.fromTo(el, { autoAlpha: 1, clipPath: 'inset(16% 8% 16% 8% round 1.5rem)' }, { clipPath: 'inset(0% 0% 0% 0% round 1.5rem)', duration: 1.3, ease: 'power3.inOut', scrollTrigger: { trigger: el, start: 'top 82%' } });
+  });
+  // Tiles and cards rise in groups
+  const tileGroups = new Map<Element, HTMLElement[]>();
+  $$('[data-anim="tile"]').forEach((el) => { const p = el.parentElement!; tileGroups.set(p, [...(tileGroups.get(p) || []), el]); });
+  tileGroups.forEach((els, parent) => {
+    gsap.fromTo(els, { autoAlpha: 0, y: 50, scale: 0.97 }, { autoAlpha: 1, y: 0, scale: 1, duration: 1, ease: EASE, stagger: 0.1, scrollTrigger: { trigger: parent, start: 'top 82%' } });
   });
 
-  // Parallax drift on large photos
+  // Parallax: dentist portrait drifts
   $$('[data-parallax]').forEach((el) => {
     gsap.fromTo(el, { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
   });
 
   // Intro, then hero entrance
   const heroWords = $$('[data-hero-type] .w > span');
-  const cards = $$<HTMLImageElement>('[data-card]');
-  const heroRise = $$('.screen [data-anim="rise"]').filter((el) => el.closest('.screen')?.querySelector('[data-hero-type]'));
+  const stackCards = $$<HTMLImageElement>('[data-card]');
+  const heroRise = $$('[data-anim="rise"]').filter(inHero);
   gsap.set(heroWords, { yPercent: 110 });
-  gsap.set(cards, { scale: 0.4, autoAlpha: 0, rotate: 0 });
+  gsap.set(stackCards, { scale: 0.4, autoAlpha: 0, rotate: 0 });
   gsap.set(heroRise, { autoAlpha: 0, y: 30 });
   const intro = $('[data-intro]');
   const seen = sessionStorage.getItem('ng-intro') === '1';
@@ -258,13 +261,12 @@ export function initPage() {
       .add(() => { intro.remove(); lenis?.start(); });
   } else intro.remove();
   tl.to(heroWords, { yPercent: 0, duration: 1.1, stagger: 0.08 }, seen ? 0 : '-=0.45')
-    .to(cards, { autoAlpha: 1, scale: 1, rotate: (i) => [-4, 5, -8, 9][i] ?? 0, duration: 1, stagger: 0.07, ease: 'back.out(1.6)' }, '<0.25')
+    .to(stackCards, { autoAlpha: 1, scale: 1, rotate: (i) => [-4, 5, -8, 9][i] ?? 0, duration: 1, stagger: 0.07, ease: 'back.out(1.6)' }, '<0.25')
     .to(heroRise, { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.08 }, '<0.2')
     .add(startShuffle);
 
-  // Hero card stack: the top smile flicks away and slides to the back, every few seconds
   function startShuffle() {
-    const order = [...cards];
+    const order = [...stackCards];
     const rot = [-4, 5, -8, 9];
     const step = () => {
       const top = order.shift()!;
@@ -273,14 +275,13 @@ export function initPage() {
         .to(top, { xPercent: 70, yPercent: -12, rotate: 18, duration: 0.45, ease: 'power2.in' })
         .add(() => order.forEach((c, i) => (c.style.zIndex = String(order.length - i))))
         .to(top, { xPercent: 0, yPercent: 0, duration: 0.55, ease: 'power3.out' })
-        .to(order.map((c) => c), { rotate: (i) => rot[i], duration: 0.6, ease: 'power3.out' }, '<');
+        .to(order, { rotate: (i) => rot[i], duration: 0.6, ease: 'power3.out' }, '<');
     };
     gsap.delayedCall(2.2, function loop() { if (!document.hidden) step(); gsap.delayedCall(2.6, loop); });
   }
 
   // Moving words: constant marquee that speeds up with scroll velocity
-  const mq = $('[data-marquee]');
-  const mqTween = gsap.to(mq, { xPercent: -50, duration: 32, ease: 'none', repeat: -1 });
+  const mqTween = gsap.to('[data-marquee]', { xPercent: -50, duration: 32, ease: 'none', repeat: -1 });
   ScrollTrigger.create({
     onUpdate: (self) => {
       const v = Math.min(Math.abs(self.getVelocity()) / 400, 5);
@@ -292,42 +293,45 @@ export function initPage() {
   // Statement: words fill in as you scroll
   gsap.fromTo('[data-sw]', { opacity: 0.14 }, { opacity: 1, ease: 'none', stagger: 0.1, scrollTrigger: { trigger: '[data-scrub]', start: 'top 80%', end: 'bottom 45%', scrub: true } });
 
-  // Counters
+  // Counters and the £270 to £0 countdown
   $$('[data-count]').forEach((el) => {
-    const to = Number(el.dataset.count);
-    const o = { v: 0 };
-    fmtCount(el, 0);
-    gsap.to(o, { v: to, duration: 1.8, ease: 'power2.out', onUpdate: () => fmtCount(el, o.v), scrollTrigger: { trigger: el, start: 'top 90%' } });
+    const o = { v: 0 }; fmtCount(el, 0);
+    gsap.to(o, { v: Number(el.dataset.count), duration: 1.8, ease: 'power2.out', onUpdate: () => fmtCount(el, o.v), scrollTrigger: { trigger: el, start: 'top 90%' } });
   });
-
-  // "Your cost today" counts down from £270 to £0
   const cd = document.querySelector<HTMLElement>('[data-countdown]');
   if (cd) {
-    const o = { v: 270 };
-    cd.textContent = '270';
-    gsap.to(o, { v: 0, duration: 1.6, ease: 'power2.inOut', onUpdate: () => (cd.textContent = String(Math.round(o.v))), scrollTrigger: { trigger: cd, start: 'top 92%' } });
+    const o = { v: 270 }; cd.textContent = '270';
+    gsap.to(o, { v: 0, duration: 1.8, ease: 'power2.inOut', onUpdate: () => (cd.textContent = String(Math.round(o.v))), scrollTrigger: { trigger: cd, start: 'top 90%' } });
   }
 
   // Scan: pins pop in, then cycle while the section is on screen
-  const pins = $$('[data-pin]');
-  gsap.from(pins, { scale: 0, autoAlpha: 0, duration: 0.6, stagger: 0.15, ease: 'back.out(2)', scrollTrigger: { trigger: '[data-findings]', start: 'top 80%' } });
+  gsap.fromTo('[data-pin]', { scale: 0, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.6, stagger: 0.15, ease: 'back.out(2)', clearProps: 'transform,opacity,visibility', scrollTrigger: { trigger: '[data-finding]', start: 'top 95%' } });
   ScrollTrigger.create({
-    trigger: '[data-findings]', start: 'top bottom', end: 'bottom top',
+    trigger: '[data-finding]', start: 'top bottom', end: 'bottom top',
     onToggle: (self) => {
       clearInterval(scanTimer);
-      if (self.isActive && !scanTouched) scanTimer = window.setInterval(() => showFinding((scanIndex + 1) % findings.length), 3200);
+      if (self.isActive && !scanTouched) scanTimer = window.setInterval(() => showFinding((scanIndex + 1) % chips.length), 3200);
     },
   });
 
-  // Journey: the spine draws as you scroll and each dot lights up as you reach it
+  // Journey: spine draws, dots light up, photos move in layers (parallax)
   const journey = document.querySelector<HTMLElement>('[data-journey]');
   if (journey) {
     gsap.to('[data-spine]', { scaleY: 1, ease: 'none', scrollTrigger: { trigger: journey, start: 'top 60%', end: 'bottom 60%', scrub: true } });
     $$('[data-stage]', journey).forEach((st) => {
       const dot = $('[data-dot]', st);
-      ScrollTrigger.create({ trigger: st, start: 'top 60%', onToggle: (s) => { dot.classList.toggle('bg-saffron', s.isActive || s.progress > 0); dot.classList.toggle('ring-saffron', s.isActive || s.progress > 0); } , end: 'max' });
+      ScrollTrigger.create({ trigger: st, start: 'top 60%', end: 'max', onToggle: (s) => { const on = s.isActive; dot.classList.toggle('bg-saffron', on); dot.classList.toggle('bg-cloud', !on); } });
+      const wrap = $('[data-depth]', st);
+      const depth = Number(wrap.dataset.depth);
+      const scrub = { trigger: st, start: 'top bottom', end: 'bottom top', scrub: true };
+      gsap.fromTo(wrap, { y: 70 * depth }, { y: -70 * depth, ease: 'none', scrollTrigger: scrub });
+      gsap.fromTo($('[data-parallax-img]', st), { yPercent: -10 }, { yPercent: 10, ease: 'none', scrollTrigger: scrub });
+      gsap.fromTo($('[data-float]', st), { y: 60 }, { y: -40, ease: 'none', scrollTrigger: scrub });
     });
   }
+
+  // Review faces bob gently
+  $$('[data-faces] img').forEach((f, i) => gsap.to(f, { y: '+=8', duration: 2 + (i % 3) * 0.4, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: i * 0.15 }));
 
   // Magnetic primary buttons on mouse devices
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
@@ -339,6 +343,5 @@ export function initPage() {
     });
   }
 
-  // Images loading late can change heights; keep triggers accurate
   window.addEventListener('load', () => ScrollTrigger.refresh());
 }
