@@ -9,7 +9,7 @@ const set = (id: string, widths: number[], ratio?: number) =>
   widths.map((w) => `${img(id, w, ratio ? Math.round(w * ratio) : undefined)} ${w}w`).join(', ');
 
 const IMG = {
-  hero: 'photo-1575267685970-7fbabf6ed7b0',
+  couple: 'photo-1575267685970-7fbabf6ed7b0',
   consult: 'photo-1777331903190-341a3dd0441b',
   tablet: 'photo-1619691249147-c5689d88016b',
   xray: 'photo-1777445374290-eedda5be8e5b',
@@ -17,15 +17,25 @@ const IMG = {
   margaret: 'photo-1758686254563-5c5ab338c8b9',
   graham: 'photo-1773227054034-29d0b017b72d',
   anita: 'photo-1665327476806-2010a688e300',
+  woman: 'photo-1566616213894-2d4e1baee5d8',
+  man: 'photo-1658314755819-72c38b317e61',
 };
 
 const phone = '0113 496 0123';
 const tel = 'tel:+441134960123';
+const words = (s: string) => s.split(' ');
+
+const stack = [
+  { id: IMG.margaret, alt: 'A smiling woman in her sixties' },
+  { id: IMG.man, alt: 'A smiling man in a cap' },
+  { id: IMG.woman, alt: 'A smiling older woman' },
+  { id: IMG.graham, alt: 'A smiling man in glasses' },
+];
 
 const included = [
-  { n: '01', title: 'Consultation', line: 'With an implant dentist, not a sales coordinator.', detail: 'Your teeth, your goals and every option, explained in plain English.', time: '45 minutes', usual: '£75' },
-  { n: '02', title: '3D CBCT scan', line: 'The scan most clinics charge for separately.', detail: 'Shows bone depth, density and nerve position, so suitability is a fact, not a guess.', time: '10 minutes', usual: '£195' },
-  { n: '03', title: 'Fixed-price plan', line: 'In writing, yours to keep.', detail: 'Every stage and every cost on one page. The price on your plan is the price you pay.', time: 'Same day', usual: 'Included' },
+  { n: '01', title: 'Consultation', time: '45 minutes', usual: '£75', line: 'With an implant dentist, not a sales coordinator.', detail: 'Your teeth, your goals and every option, explained in plain English. Ask anything, take your time.', image: IMG.consult, alt: 'A dentist talking with a patient in a bright treatment room' },
+  { n: '02', title: '3D CBCT scan', time: '10 minutes', usual: '£195', line: 'The scan most clinics charge for separately.', detail: 'Shows bone depth, density and nerve position, so whether implants will work is a fact, not a guess.', image: IMG.xray, alt: 'A panoramic dental X-ray of the upper and lower jaw' },
+  { n: '03', title: 'Fixed-price plan', time: 'Same day', usual: 'Included', line: 'In writing, and yours to keep.', detail: 'Every stage and every cost on one page. The price on your plan is the price you pay, whether you start next week or next year.', image: IMG.tablet, alt: 'A dentist showing a patient their plan on a tablet' },
 ];
 
 const findings = [
@@ -38,7 +48,13 @@ const findings = [
 const stages = [
   { when: 'Week 1', len: 'About 45 minutes', title: 'Consultation and 3D scan', body: 'We scan your jaw, talk through what you want, and hand you a written plan with a fixed price. Then you go home and decide in your own time.', image: IMG.tablet, alt: 'A dentist showing a patient their scan on a tablet' },
   { when: '2 to 4 weeks later', len: 'One visit', title: 'Implant placement', body: 'The implant is placed under local anaesthetic, with sedation if you would like it. Most people go home the same day with a temporary tooth.', image: IMG.consult, alt: 'A dentist talking with a patient in a bright treatment room' },
-  { when: '3 to 6 months later', len: 'Final fitting', title: 'Your new tooth', body: 'Once the implant has bonded with the bone, we fit a crown made to match your other teeth. It looks, feels and works like your own.', image: IMG.hero, alt: 'An older couple laughing together outdoors' },
+  { when: '3 to 6 months later', len: 'Final fitting', title: 'Your new tooth', body: 'Once the implant has bonded with the bone, we fit a crown made to match your other teeth. It looks, feels and works like your own.', image: IMG.couple, alt: 'An older couple laughing together outdoors' },
+];
+
+const stories = [
+  { who: 'Margaret, 64', what: 'Single implant, lower molar · paid monthly', fear: 'Worried about cost', q: 'The written price was exactly what I paid. The monthly plan made it manageable, and I wish I had not waited six years.', image: IMG.margaret, alt: 'Margaret, a patient, smiling at home' },
+  { who: 'Graham, 58', what: 'Two implants and a bridge', fear: 'Worried about pain', q: 'I was terrified of the surgery. With the sedation I barely remember it, I was back at work two days later, and I can eat steak again.', image: IMG.graham, alt: 'Graham, a patient, smiling' },
+  { who: 'Anita, 51', what: 'Single implant, front tooth', fear: 'Unsure if suitable', q: 'What sold me was the scan. Dr Reyes showed me my jaw on screen and explained exactly why I was suitable. No hard sell at all.', image: IMG.anita, alt: 'Anita, a patient, outdoors' },
 ];
 
 const faqs = [
@@ -49,144 +65,209 @@ const faqs = [
   { q: 'Can I spread the cost?', a: 'Yes. You can pay over 12 months at 0% APR, or over 36 to 60 months. Finance is subject to status and available to UK residents aged 18 or over. We go through the options at your consultation.' },
 ];
 
+const marquee = ['Free 3D scan', 'Fixed price in writing', '0% finance', 'Sedation available', 'No obligation', 'Leeds city centre'];
+
 const title = 'Dental implants in Leeds from £2,250 | Free consultation and 3D scan | Northgate Dental Studio';
 const description = 'Free implant consultation and 3D scan at Northgate Dental Studio, Leeds. Leave with a fixed-price written plan. 0% finance available. No obligation.';
+const arrow = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
 ---
 <!doctype html>
 <html lang="en-GB">
 <head>
   <meta charset="utf-8" />
-  <script is:inline>document.documentElement.classList.add('js')</script>
+  <script is:inline>document.documentElement.classList.add('js'); if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('rm');</script>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{title}</title>
   <meta name="description" content={description} />
   <meta name="robots" content="noindex" />
-  <meta name="theme-color" content="#1e2b33" />
+  <meta name="theme-color" content="#ffffff" />
   <link rel="preconnect" href="https://images.unsplash.com" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <style is:inline>
+    /* Hide animated elements until the motion script has set their start state (only when motion is allowed) */
+    html.js:not(.rm) [data-anim] { visibility: hidden; }
+    html:not(.js) [data-intro], html.rm [data-intro] { display: none; }
+  </style>
 </head>
 <body>
 
-  <!-- HEADER: logo only (ad landing page), phone and one booking link -->
-  <header class="wrap flex items-center justify-between py-5">
-    <a href="#top" class="flex items-center gap-2.5" aria-label="Northgate Dental Studio, home">
-      <svg width="34" height="34" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#1e2b33"/><path d="M8 20V8l12 12V8" stroke="#e8a33d" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span class="display text-[1.2rem] leading-none">Northgate<span class="block font-body font-normal text-[0.7rem] tracking-[0.14em] uppercase text-slate-soft mt-1">Dental Studio</span></span>
-    </a>
-    <a href={tel} class="hidden sm:inline-flex items-center gap-2 text-step--1 font-medium">
-      <span class="grid h-9 w-9 place-items-center rounded-full bg-chalk"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></span>
-      {phone}
-    </a>
-    <a href={tel} class="sm:hidden grid h-11 w-11 place-items-center rounded-full bg-chalk" aria-label={`Call ${phone}`}><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></a>
+  <!-- INTRO: short wordmark reveal (GlowDént on Dribbble). Under a second, skipped for reduced motion. -->
+  <div class="fixed inset-0 z-50 grid place-items-center bg-white" data-intro aria-hidden="true">
+    <p class="display text-[clamp(2.5rem,9vw,7rem)] overflow-hidden"><span class="inline-block" data-intro-word>Northgate<span class="text-saffron">.</span></span></p>
+  </div>
+
+  <!-- HEADER: logo only (ad landing page), phone and one booking action -->
+  <header class="absolute inset-x-0 top-0 z-30">
+    <div class="wrap flex items-center justify-between py-5">
+      <a href="#top" class="flex items-center gap-2.5" aria-label="Northgate Dental Studio, home">
+        <svg width="34" height="34" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#1e2b33"/><path d="M8 20V8l12 12V8" stroke="#e8a33d" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="display text-[1.2rem] leading-none">Northgate<span class="block font-body font-normal text-[0.7rem] tracking-[0.14em] uppercase text-slate-soft mt-1">Dental Studio</span></span>
+      </a>
+      <div class="flex items-center gap-3">
+        <a href={tel} class="hidden md:inline-flex items-center gap-2 text-step--1 font-medium px-3">{phone}</a>
+        <button type="button" class="btn-ghost !min-h-11 !px-4 text-step--1" data-open-booking>Book free consultation</button>
+      </div>
+    </div>
   </header>
 
   <main id="top">
 
-    <!-- 1. HERO. Inspired by Ease and Amigo (Mobbin): oversized headline, then a wide photo with the offer pinned on it.
-         Story: the promise (eat and smile again) plus the answer to "how much?" before anything else. -->
-    <section class="wrap pt-6 pb-16 lg:pt-10 lg:pb-24">
-      <div class="grid gap-6 lg:grid-cols-12 lg:items-end">
-        <h1 class="lg:col-span-8 text-step-4 sm:text-step-5 lg:text-step-7">Missing teeth? Get a fixed-price implant plan, <span class="text-saffron-deep">free.</span></h1>
-        <div class="lg:col-span-4 lg:pb-3">
-          <p class="text-step-0 sm:text-step-1 sm:leading-snug text-slate-soft">A consultation and 3D scan at our Leeds clinic, worth £270. Implants from £2,250, or £187.50 a month at 0% APR.</p>
-          <p class="mt-4 flex items-center gap-2 text-step--1"><span class="stars" aria-hidden="true">★★★★★</span><span><strong class="font-medium">4.9</strong> from 312 Google reviews</span></p>
-        </div>
+    <!-- 1. HERO. Giant type with a shuffling stack of smiles between the words (Dental Care Landing Page on Dribbble, via Pinterest),
+         offer and proof pinned to the corners (Superpower). Fits one screen. -->
+    <section class="screen relative overflow-hidden pt-24 pb-6 sm:pb-8">
+      <div class="wrap w-full flex-1 flex flex-col justify-center">
+        <p class="giant text-center select-none" aria-label="Eat. Laugh. Smile again." data-hero-type>
+          <span class="flex flex-wrap items-center justify-center gap-x-[0.18em]">
+            <span class="w" aria-hidden="true"><span>Eat.</span></span>
+            <span class="relative inline-block align-middle w-[0.95em] h-[1.18em] mx-[0.04em] sm:-my-[0.1em]" data-stack aria-hidden="true">
+              {stack.map((s, i) => (
+                <img src={img(s.id, 360, 450)} width="360" height="450" alt="" decoding="async" fetchpriority={i === 0 ? 'high' : 'auto'} class="absolute inset-0 h-full w-full rounded-[0.12em] object-cover shadow-[0_20px_50px_-20px_rgba(18,27,34,0.5)] ring-4 ring-white" style={`z-index:${stack.length - i}; transform: rotate(${[-4, 5, -8, 9][i]}deg)`} data-card />
+              ))}
+            </span>
+            <span class="w" aria-hidden="true"><span>Laugh.</span></span>
+          </span>
+          <span class="block" aria-hidden="true"><span class="w"><span>Smile</span></span> <span class="w"><span class="text-saffron-deep">again.</span></span></span>
+        </p>
       </div>
 
-      <div class="mt-10 grid gap-5 lg:grid-cols-12 lg:items-stretch">
-        <div class="order-2 lg:order-1 lg:col-span-7 relative overflow-hidden rounded-[var(--radius-media)] min-h-[22rem] sm:min-h-[30rem]">
-          <img src={img(IMG.hero, 1200, 900)} srcset={set(IMG.hero, [480, 800, 1200, 1600], 0.75)} sizes="(min-width: 1024px) 58vw, calc(100vw - 40px)" width="1200" height="900" fetchpriority="high" decoding="async" alt="An older couple laughing together outdoors" class="absolute inset-0 h-full w-full object-cover object-[50%_30%]" />
-          <div class="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-ink/70 to-transparent" aria-hidden="true"></div>
-          <ul class="absolute left-4 right-4 bottom-4 sm:left-6 sm:bottom-6 flex flex-wrap gap-2 text-step--1" aria-label="What's included">
-            {['Free 3D scan included', 'Fixed price in writing', '0% finance available'].map((t) => (
-              <li class="inline-flex items-center gap-2 rounded-full bg-paper/95 px-3.5 py-2 font-medium backdrop-blur"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#c9852a" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg>{t}</li>
+      <div class="wrap w-full grid gap-6 border-t border-line pt-6 md:grid-cols-12 md:items-end">
+        <div class="md:col-span-5" data-anim="rise">
+          <h1 class="display text-step-1 sm:text-step-2 leading-[1.1]">Dental implants in Leeds, with a free consultation, 3D scan and fixed-price plan.</h1>
+        </div>
+        <div class="md:col-span-4 md:col-start-6 text-step--1 text-slate-soft" data-anim="rise">
+          <p>Worth £270, and you don't have to go ahead. Implants from <strong class="text-slate font-medium">£2,250</strong>, or <strong class="text-slate font-medium">£187.50 a month</strong> at 0% APR.</p>
+          <p class="mt-2 flex items-center gap-2"><span class="stars" aria-hidden="true">★★★★★</span><span><strong class="font-medium text-slate">4.9</strong> from 312 Google reviews</span></p>
+        </div>
+        <div class="md:col-span-3 md:text-right" data-anim="rise">
+          <button type="button" class="btn-primary w-full md:w-auto" data-open-booking data-hero-cta>Book free consultation <span class="arrow" set:html={arrow} /></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MOVING WORDS. A marquee band of the offer points (Musemind on Dribbble and Pinterest). Speeds up with scroll. -->
+    <div class="overflow-hidden border-y border-line py-5 bg-white" aria-label={marquee.join(', ')}>
+      <div class="marquee" data-marquee aria-hidden="true">
+        {[0, 1].map(() => (
+          <div class="flex shrink-0 items-center">
+            {marquee.map((m) => (<span class="display flex items-center text-step-2 sm:text-step-3 whitespace-nowrap px-6">{m}<span class="ml-12 text-saffron">✳</span></span>))}
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- 2. STATEMENT. A big sentence with photos set inside it and counting stats (GlowDént "About" on Dribbble).
+         Words fill in as you scroll. Story: who we are and why people trust us, in one breath. -->
+    <section class="screen py-12 lg:py-14" aria-labelledby="statement">
+      <div class="wrap">
+        <h2 id="statement" class="display text-[clamp(1.9rem,4.4vw,4rem)] leading-[1.12] tracking-[-0.03em] max-w-[22ch] sm:max-w-none" data-scrub>
+          {words("We replace missing teeth for people who have").map((w) => <span data-sw>{w} </span>)}
+          <span class="inline-block align-middle h-[0.9em] w-[1.7em] overflow-hidden rounded-full -mt-[0.15em]"><img src={img(IMG.couple, 240, 130)} width="240" height="130" alt="" loading="lazy" class="h-full w-full object-cover" /></span>
+          {words(" put it off for years, because of cost, fear or not knowing if it would work. So we take all").map((w) => <span data-sw>{w} </span>)}
+          <span class="inline-block align-middle h-[0.9em] w-[1.7em] overflow-hidden rounded-full -mt-[0.15em]"><img src={img(IMG.xray, 240, 130)} width="240" height="130" alt="" loading="lazy" class="h-full w-full object-cover" /></span>
+          {words(" three off the table before you commit to anything.").map((w) => <span data-sw>{w} </span>)}
+        </h2>
+        <dl class="mt-14 grid grid-cols-3 gap-4 sm:gap-6 border-t border-line pt-8 max-w-3xl">
+          <div><dt class="text-step--1 text-slate-soft">Google rating</dt><dd class="display text-step-3 sm:text-step-5"><span data-count="4.9" data-dp="1">4.9</span><span class="text-saffron-deep">★</span></dd></div>
+          <div><dt class="text-step--1 text-slate-soft">Implants placed</dt><dd class="display text-step-3 sm:text-step-5"><span data-count="1200">1,200</span>+</dd></div>
+          <div><dt class="text-step--1 text-slate-soft">Years in Leeds</dt><dd class="display text-step-3 sm:text-step-5"><span data-count="14">14</span></dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- 3. WHAT'S INCLUDED. Interactive list that swaps an image card (GlowDént services on Dribbble, Musemind service rows on Pinterest).
+         Story: "free" usually hides a catch, so show each item, how long it takes and what it normally costs. -->
+    <section class="screen py-12 lg:py-14 bg-cloud" aria-labelledby="included-title">
+      <div class="wrap w-full">
+        <div class="grid gap-5 lg:grid-cols-12 lg:items-end">
+          <h2 id="included-title" class="lg:col-span-7 text-step-4 lg:text-step-5" data-anim="words">Your first visit costs nothing. Here is everything in it.</h2>
+          <p class="lg:col-span-4 lg:col-start-9 text-slate-soft" data-anim="rise">Many clinics offer a free chat, then charge for the scan you need before anyone can give you a real price. Ours includes it.</p>
+        </div>
+        <div class="mt-10 grid gap-6 lg:grid-cols-12" data-tabs>
+          <div class="lg:col-span-6 border-t-2 border-slate" role="tablist" aria-label="What's included">
+            {included.map((r, i) => (
+              <button type="button" role="tab" id={`inc-tab-${i}`} aria-controls={`inc-panel-${i}`} aria-selected={i === 0 ? 'true' : 'false'} class="group grid w-full grid-cols-[2.5rem_1fr_auto] items-baseline gap-3 border-b border-line py-5 text-left transition-colors" data-tab={i}>
+                <span class="text-step--1 text-slate-soft">{r.n}</span>
+                <span class="display text-step-2 sm:text-step-3 text-slate/40 transition-colors duration-300 group-hover:text-slate group-aria-selected:text-slate">{r.title}</span>
+                <span class="text-step--1 text-right">{r.usual === 'Included' ? <span class="font-medium">Included</span> : <span><s class="text-slate-soft decoration-saffron-deep decoration-2">{r.usual}</s> <strong class="font-medium">Free</strong></span>}</span>
+              </button>
             ))}
-          </ul>
-        </div>
-        <div class="order-1 lg:order-2 lg:col-span-5">
-          <BookingCard id="hero-form" />
-        </div>
-      </div>
-    </section>
-
-    <!-- 2. WHAT'S INCLUDED. Inspired by metic. (Mobbin): editorial numbered rows with meta columns.
-         Story: "free" usually hides a catch, so show every item, how long it takes and what it normally costs. -->
-    <section class="bg-chalk" aria-labelledby="included-title">
-      <div class="wrap py-20 lg:py-28 reveal">
-        <div class="grid gap-6 lg:grid-cols-12 lg:items-end">
-          <h2 id="included-title" class="lg:col-span-7 text-step-4 lg:text-step-6">Your first visit costs nothing. Here is everything in it.</h2>
-          <p class="lg:col-span-4 lg:col-start-9 text-slate-soft">Many clinics offer a free chat, then charge for the scan you need before anyone can give you a real price. Ours includes it.</p>
-        </div>
-        <ol class="mt-12 border-t-2 border-slate">
-          {included.map((r) => (
-            <li class="grid gap-3 border-b border-line py-7 sm:grid-cols-12 sm:gap-6 lg:py-9">
-              <p class="sm:col-span-1 text-step--1 text-slate-soft pt-2">{r.n}</p>
-              <div class="sm:col-span-6">
-                <h3 class="text-step-3 lg:text-step-4">{r.title}</h3>
-                <p class="mt-2 font-medium">{r.line}</p>
-                <p class="mt-1 text-slate-soft max-w-[46ch]">{r.detail}</p>
-              </div>
-              <dl class="sm:col-span-5 grid grid-cols-2 gap-4 sm:pt-2 text-step--1">
-                <div><dt class="text-slate-soft">Time</dt><dd class="font-medium text-step-0">{r.time}</dd></div>
-                <div><dt class="text-slate-soft">Usually</dt><dd class="text-step-0"><span class={r.usual === 'Included' ? 'font-medium' : 'line-through decoration-saffron-deep decoration-2 text-slate-soft'}>{r.usual}</span>{r.usual !== 'Included' && <span class="ml-2 font-medium">Free</span>}</dd></div>
-              </dl>
-            </li>
-          ))}
-        </ol>
-        <div class="mt-8 flex flex-col gap-6 rounded-[var(--radius-media)] bg-slate p-6 text-chalk sm:flex-row sm:items-center sm:justify-between sm:p-8">
-          <p class="display text-step-2 sm:text-step-3">Your cost today: <span class="text-saffron">£0</span></p>
-          <a href="#hero-form" class="btn-primary">Book my free consultation</a>
+            <div class="mt-6 flex items-center justify-between gap-4 rounded-2xl bg-slate px-6 py-5 text-white">
+              <p class="display text-step-2">Your cost today</p>
+              <p class="display text-step-3 text-saffron">£<span data-countdown>0</span></p>
+            </div>
+          </div>
+          <div class="lg:col-span-6 relative lg:min-h-[26rem]">
+            {included.map((r, i) => (
+              <article role="tabpanel" id={`inc-panel-${i}`} aria-labelledby={`inc-tab-${i}`} class="grid gap-0 overflow-hidden rounded-[var(--radius-media)] bg-white ring-1 ring-line sm:grid-cols-2 lg:absolute lg:inset-0 data-[on=false]:hidden lg:data-[on=false]:grid lg:data-[on=false]:opacity-0 lg:data-[on=false]:pointer-events-none transition-opacity duration-500" data-panel={i} data-on={i === 0 ? 'true' : 'false'}>
+                <img src={img(r.image, 700, 760)} srcset={set(r.image, [400, 700], 1.09)} sizes="(min-width: 1024px) 20rem, 50vw" width="700" height="760" loading="lazy" decoding="async" alt={r.alt} class="h-56 w-full object-cover sm:h-full" />
+                <div class="flex flex-col justify-between gap-6 p-6 sm:p-7">
+                  <div>
+                    <p class="font-medium text-step-1 leading-snug">{r.line}</p>
+                    <p class="mt-3 text-slate-soft">{r.detail}</p>
+                  </div>
+                  <dl class="grid grid-cols-2 gap-4 border-t border-line pt-4 text-step--1">
+                    <div><dt class="text-slate-soft">Time</dt><dd class="font-medium text-step-0">{r.time}</dd></div>
+                    <div><dt class="text-slate-soft">Usually</dt><dd class="font-medium text-step-0">{r.usual}</dd></div>
+                  </dl>
+                </div>
+              </article>
+            ))}
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 3. WHAT THE SCAN SHOWS. Inspired by Superpower (Mobbin): an image with labelled pins next to a list.
-         Story: answers "will it work for me?" and replaces before/after photos with something honest. -->
-    <section class="bg-slate text-chalk" aria-labelledby="scan-title">
-      <div class="wrap py-20 lg:py-28 grid gap-10 lg:gap-x-12 lg:gap-y-8 lg:grid-cols-12 lg:items-center reveal">
-        <div class="lg:col-span-5 lg:col-start-1 lg:row-start-1 lg:self-end">
-          <h2 id="scan-title" class="text-step-4 lg:text-step-5">Know if implants will work for you before you spend a penny.</h2>
-          <p class="mt-5 text-mist max-w-[44ch]">Your free 3D scan shows your jaw from every angle. Your dentist walks you through it on screen, so you see exactly what they see.</p>
+    <!-- 4. WHAT THE SCAN SHOWS. Image with numbered pins plus a list (Superpower on Mobbin). Pins cycle on their own until tapped.
+         Story: answers "will it work for me?" honestly, instead of before/after photos. -->
+    <section class="screen py-12 lg:py-14 bg-slate text-white" aria-labelledby="scan-title">
+      <div class="wrap w-full grid gap-10 lg:gap-x-14 lg:grid-cols-12 lg:items-center">
+        <div class="lg:col-span-5 lg:row-start-1 lg:self-end">
+          <h2 id="scan-title" class="text-step-4 lg:text-step-5" data-anim="words">Know if implants will work before you spend a penny.</h2>
+          <p class="mt-5 text-mist max-w-[44ch]" data-anim="rise">Your free 3D scan shows your jaw from every angle. Your dentist walks you through it on screen, so you see exactly what they see.</p>
         </div>
-        <figure class="lg:col-span-7 lg:col-start-6 lg:row-start-1 lg:row-span-2 relative overflow-hidden rounded-[var(--radius-media)] bg-ink">
-          <img src={img(IMG.xray, 1100, 640)} srcset={set(IMG.xray, [600, 900, 1100, 1400], 0.58)} sizes="(min-width: 1024px) 56vw, calc(100vw - 40px)" width="1100" height="640" loading="lazy" decoding="async" alt="A panoramic dental X-ray showing the upper and lower jaw" class="w-full aspect-[16/10] object-cover opacity-90" />
+        <figure class="lg:col-span-7 lg:col-start-6 lg:row-start-1 lg:row-span-2 relative overflow-hidden rounded-[var(--radius-media)] bg-ink" data-anim="clip">
+          <img src={img(IMG.xray, 1100, 680)} srcset={set(IMG.xray, [600, 900, 1100, 1400], 0.62)} sizes="(min-width: 1024px) 50vw, calc(100vw - 40px)" width="1100" height="680" loading="lazy" decoding="async" alt="A panoramic dental X-ray showing the upper and lower jaw" class="w-full aspect-[16/10] object-cover opacity-90" />
           {findings.map((f, i) => (
-            <span class="absolute -translate-x-1/2 -translate-y-1/2 flex items-center gap-2 transition-opacity duration-300 data-[on=false]:opacity-40" style={`left:${f.x}%;top:${f.y}%`} data-pin={i} data-on={i === 0 ? 'true' : 'false'} aria-hidden="true">
-              <span class="relative grid h-7 w-7 place-items-center rounded-full bg-saffron text-ink text-step--1 font-medium">{i + 1}</span>
-              <span class="hidden sm:inline rounded-md bg-ink/85 px-2 py-1 text-[0.8rem] tracking-wide text-chalk">{f.k}</span>
+            <span class="absolute -translate-x-1/2 -translate-y-1/2 flex items-center gap-2 transition-opacity duration-500 data-[on=false]:opacity-40" style={`left:${f.x}%;top:${f.y}%`} data-pin={i} data-on={i === 0 ? 'true' : 'false'} aria-hidden="true">
+              <span class="relative grid h-8 w-8 place-items-center rounded-full bg-saffron text-ink text-step--1 font-medium">
+                <span class="ping absolute inset-0 rounded-full bg-saffron/60 animate-ping [animation-duration:2s]"></span>
+                <span class="relative">{i + 1}</span>
+              </span>
+              <span class="hidden sm:inline rounded-md bg-ink/85 px-2 py-1 text-[0.8rem] tracking-wide text-white">{f.k}</span>
             </span>
           ))}
         </figure>
-        <ol class="lg:col-span-5 lg:col-start-1 lg:row-start-2 lg:self-start divide-y divide-line-dark border-y border-line-dark" data-findings>
-            {findings.map((f, i) => (
-              <li>
-                <button type="button" class="group flex w-full items-start gap-4 py-4 text-left" data-finding={i} aria-pressed={i === 0 ? 'true' : 'false'}>
-                  <span class="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full ring-1 ring-mist/50 text-step--1 group-aria-pressed:bg-saffron group-aria-pressed:text-ink group-aria-pressed:ring-saffron">{i + 1}</span>
-                  <span><span class="block display text-step-1">{f.k}</span><span class="block text-mist text-step--1 mt-1">{f.d}</span></span>
-                </button>
-              </li>
-            ))}
+        <ol class="lg:col-span-5 lg:row-start-2 lg:self-start divide-y divide-line-dark border-y border-line-dark" data-findings>
+          {findings.map((f, i) => (
+            <li>
+              <button type="button" class="group flex w-full items-start gap-4 py-3.5 text-left" data-finding={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+                <span class="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full ring-1 ring-mist/50 text-step--1 transition-colors group-aria-pressed:bg-saffron group-aria-pressed:text-ink group-aria-pressed:ring-saffron">{i + 1}</span>
+                <span><span class="block display text-step-1">{f.k}</span><span class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-500 group-aria-pressed:grid-rows-[1fr]"><span class="overflow-hidden text-mist text-step--1"><span class="block pt-1">{f.d}</span></span></span></span>
+              </button>
+            </li>
+          ))}
         </ol>
       </div>
     </section>
 
-    <!-- 4. THE JOURNEY. Inspired by Samara (Mobbin): a vertical spine with steps alternating sides, each with a photo.
-         Story: from first visit to new tooth, with real timings, so the process feels known and short. -->
-    <section class="bg-paper" aria-labelledby="journey-title">
-      <div class="wrap py-20 lg:py-28">
-        <h2 id="journey-title" class="reveal text-step-4 lg:text-step-6 max-w-[16ch] lg:mx-auto lg:text-center">Three visits to a tooth you forget is new.</h2>
-        <ol class="relative mt-14 lg:mt-20">
-          <span class="absolute left-[13px] top-2 bottom-2 w-px bg-line lg:left-1/2" aria-hidden="true"></span>
+    <!-- 5. THE JOURNEY. Vertical spine that draws as you scroll, steps alternate sides with photos (Samara on Mobbin).
+         Taller than one screen by design: it is a stacked sequence. -->
+    <section class="bg-white" aria-labelledby="journey-title">
+      <div class="wrap py-24 lg:py-32">
+        <h2 id="journey-title" class="text-step-4 lg:text-step-6 max-w-[16ch] lg:mx-auto lg:text-center" data-anim="words">Three visits to a tooth you forget is new.</h2>
+        <ol class="relative mt-14 lg:mt-20" data-journey>
+          <span class="absolute left-[15px] top-2 bottom-2 w-px bg-line lg:left-1/2" aria-hidden="true"></span>
+          <span class="absolute left-[15px] top-2 bottom-2 w-[2px] -ml-px bg-saffron origin-top lg:left-1/2" style="transform: scaleY(0)" aria-hidden="true" data-spine></span>
           {stages.map((s, i) => (
-            <li class="reveal relative grid gap-6 pl-12 pb-14 last:pb-0 lg:grid-cols-2 lg:gap-24 lg:pl-0 lg:pb-24">
-              <span class="absolute left-0 top-1 grid h-7 w-7 place-items-center rounded-full bg-saffron text-ink text-step--1 font-medium ring-8 ring-paper lg:left-1/2 lg:-translate-x-1/2" aria-hidden="true">{i + 1}</span>
-              <div class={`lg:pt-0 ${i % 2 ? 'lg:order-2' : 'lg:text-right'}`}>
-                <p class="inline-flex gap-2 rounded-full bg-chalk px-3 py-1 text-step--1"><strong class="font-medium">{s.when}</strong><span class="text-slate-soft">· {s.len}</span></p>
+            <li class="relative grid gap-6 pl-12 pb-16 last:pb-0 lg:grid-cols-2 lg:gap-24 lg:pl-0 lg:pb-28" data-stage>
+              <span class="absolute left-0 top-1 grid h-8 w-8 place-items-center rounded-full bg-white text-step--1 font-medium ring-2 ring-line lg:left-1/2 lg:-translate-x-1/2 transition-colors duration-300" aria-hidden="true" data-dot>{i + 1}</span>
+              <div class={i % 2 ? 'lg:order-2' : 'lg:text-right'} data-anim="rise">
+                <p class="inline-flex gap-2 rounded-full bg-cloud px-3 py-1 text-step--1"><strong class="font-medium">{s.when}</strong><span class="text-slate-soft">· {s.len}</span></p>
                 <h3 class="mt-4 text-step-3 lg:text-step-4">{s.title}</h3>
                 <p class={`mt-3 text-slate-soft max-w-[42ch] ${i % 2 ? '' : 'lg:ml-auto'}`}>{s.body}</p>
               </div>
-              <div class={i % 2 ? 'lg:order-1' : ''}>
-                <img src={img(s.image, 900, 640)} srcset={set(s.image, [480, 720, 900], 0.71)} sizes="(min-width: 1024px) 40vw, calc(100vw - 88px)" width="900" height="640" loading="lazy" decoding="async" alt={s.alt} class="w-full aspect-[7/5] rounded-[var(--radius-media)] object-cover" />
+              <div class={`overflow-hidden rounded-[var(--radius-media)] ${i % 2 ? 'lg:order-1' : ''}`} data-anim="clip">
+                <img src={img(s.image, 900, 680)} srcset={set(s.image, [480, 720, 900], 0.76)} sizes="(min-width: 1024px) 40vw, calc(100vw - 88px)" width="900" height="680" loading="lazy" decoding="async" alt={s.alt} class="w-full aspect-[4/3] object-cover scale-110" data-parallax />
               </div>
             </li>
           ))}
@@ -194,148 +275,149 @@ const description = 'Free implant consultation and 3D scan at Northgate Dental S
       </div>
     </section>
 
-    <!-- 5. PRICE ESTIMATOR. Inspired by Klarna "Estimate your payments" (Mobbin): one big number, one control, payment rows.
+    <!-- 6. PRICE ESTIMATOR. One big number, one control, payment rows (Klarna on Mobbin). The total counts to its new value.
          Story: cost is the first worry, so let people see their own number and a monthly figure they can live with. -->
-    <section class="bg-chalk" aria-labelledby="price-title">
-      <div class="wrap py-20 lg:py-28 reveal" data-calc>
-        <div class="mx-auto max-w-3xl text-center">
-          <h2 id="price-title" class="text-step-4 lg:text-step-6">See what your new teeth would cost.</h2>
-          <p class="mt-5 text-slate-soft">From £2,250 per implant, including the crown. Bone grafting, if you need it, is shown on your written plan before you agree to anything.</p>
-        </div>
-
-        <div class="mx-auto mt-12 max-w-3xl rounded-[1.75rem] bg-paper p-6 sm:p-10 ring-1 ring-line">
-          <p class="text-center font-medium" id="teeth-label">Teeth to replace</p>
-          <div class="mt-4 grid grid-cols-4 gap-2" role="radiogroup" aria-labelledby="teeth-label">
+    <section class="screen py-12 lg:py-14 bg-cloud" aria-labelledby="price-title">
+      <div class="wrap w-full grid gap-10 lg:grid-cols-12 lg:items-center" data-calc>
+        <div class="lg:col-span-5">
+          <h2 id="price-title" class="text-step-4 lg:text-step-5" data-anim="words">See what your new teeth would cost.</h2>
+          <p class="mt-5 text-slate-soft" data-anim="rise">From £2,250 per implant, including the crown. Bone grafting, if you need it, is shown on your written plan before you agree to anything.</p>
+          <p class="mt-8 font-medium" id="teeth-label">Teeth to replace</p>
+          <div class="mt-3 grid grid-cols-4 gap-2 max-w-sm" role="radiogroup" aria-labelledby="teeth-label">
             {[1, 2, 3, 4].map((n) => (
-              <button type="button" role="radio" aria-checked={n === 1 ? 'true' : 'false'} data-n={n} class="min-h-14 rounded-full ring-1 ring-line font-display text-step-1 transition-colors aria-checked:bg-slate aria-checked:text-chalk aria-checked:ring-slate">{n}</button>
+              <button type="button" role="radio" aria-checked={n === 1 ? 'true' : 'false'} data-n={n} class="min-h-14 rounded-full bg-white ring-1 ring-line font-display text-step-1 transition-colors hover:ring-slate aria-checked:bg-slate aria-checked:text-white aria-checked:ring-slate">{n}</button>
             ))}
           </div>
-          <p class="mt-8 text-center text-slate-soft text-step--1">Total from</p>
-          <p class="text-center display text-step-6 sm:text-step-7" data-total aria-live="polite">£2,250</p>
-
-          <ul class="mt-8 space-y-3">
-            <li class="flex items-center justify-between gap-4 rounded-2xl bg-saffron-wash p-5">
-              <div><p class="font-medium">12 monthly payments</p><p class="text-step--1 text-slate-soft">0% APR · total <span data-t12>£2,250</span></p></div>
+        </div>
+        <div class="lg:col-span-6 lg:col-start-7 rounded-[1.75rem] bg-white p-6 sm:p-9 ring-1 ring-line" data-anim="rise">
+          <p class="text-slate-soft text-step--1">Total from</p>
+          <p class="display text-step-6 leading-none" data-total aria-live="polite">£2,250</p>
+          <ul class="mt-7 space-y-2.5">
+            <li class="flex items-center justify-between gap-4 rounded-2xl bg-saffron-wash px-5 py-4">
+              <div class="min-w-0"><p class="font-medium">12 monthly payments</p><p class="text-step--1 text-slate-soft">0% APR · total <span data-t12>£2,250</span></p></div>
               <p class="display text-step-1 sm:text-step-2 shrink-0" data-m12>£187.50</p>
             </li>
-            <li class="flex items-center justify-between gap-4 rounded-2xl bg-white p-5 ring-1 ring-line">
-              <div><p class="font-medium">36 monthly payments</p><p class="text-step--1 text-slate-soft">9.9% APR representative · total <span data-t36></span></p></div>
+            <li class="flex items-center justify-between gap-4 rounded-2xl px-5 py-4 ring-1 ring-line">
+              <div class="min-w-0"><p class="font-medium">36 monthly payments</p><p class="text-step--1 text-slate-soft">9.9% APR representative · total <span data-t36></span></p></div>
               <p class="display text-step-1 sm:text-step-2 shrink-0" data-m36></p>
             </li>
-            <li class="flex items-center justify-between gap-4 rounded-2xl bg-white p-5 ring-1 ring-line">
-              <div><p class="font-medium">60 monthly payments</p><p class="text-step--1 text-slate-soft">9.9% APR representative · total <span data-t60></span></p></div>
+            <li class="flex items-center justify-between gap-4 rounded-2xl px-5 py-4 ring-1 ring-line">
+              <div class="min-w-0"><p class="font-medium">60 monthly payments</p><p class="text-step--1 text-slate-soft">9.9% APR representative · total <span data-t60></span></p></div>
               <p class="display text-step-1 sm:text-step-2 shrink-0" data-m60></p>
             </li>
           </ul>
-          <p class="mt-6 text-step--1 text-slate-soft">Guide prices for single implants. Your exact price is confirmed in your written plan. Representative example: borrowing £2,250 over 36 months at 9.9% APR representative (fixed) gives 36 monthly payments of <span data-rep>£72.10</span>. Credit is subject to status and provided by a third-party lender authorised by the Financial Conduct Authority.</p>
+          <p class="mt-5 text-[0.8rem] leading-relaxed text-slate-soft">Guide prices for single implants; your exact price is confirmed in your written plan. Representative example: borrowing £2,250 over 36 months at 9.9% APR representative (fixed) gives 36 monthly payments of <span data-rep>£72.05</span>. Credit is subject to status and provided by a third-party lender authorised by the Financial Conduct Authority.</p>
         </div>
       </div>
     </section>
 
-    <!-- 6. PATIENT STORIES. Inspired by Function "Real people. Real stories." (Mobbin): one featured story with a large portrait, two shorter ones beside it.
+    <!-- 7. PATIENT STORIES. One story at a time with a large portrait, previous and next, and a counter (GlowDént testimonials on Dribbble).
          Story: proof from people like the visitor, each tied to the fear they had. -->
-    <section class="bg-paper" aria-labelledby="stories-title">
-      <div class="wrap py-20 lg:py-28 reveal">
+    <section class="screen py-12 lg:py-14 bg-white" aria-labelledby="stories-title" data-stories>
+      <div class="wrap w-full">
         <div class="flex flex-wrap items-end justify-between gap-6 border-b border-slate pb-6">
-          <h2 id="stories-title" class="text-step-4 lg:text-step-5">In their own words.</h2>
+          <h2 id="stories-title" class="text-step-4 lg:text-step-5" data-anim="words">In their own words.</h2>
           <p class="flex items-center gap-2 text-step--1"><span class="stars" aria-hidden="true">★★★★★</span><strong class="font-medium">4.9</strong> average from 312 Google reviews</p>
         </div>
-        <div class="mt-10 grid gap-8 lg:grid-cols-12">
-          <figure class="lg:col-span-8 grid gap-6 sm:grid-cols-2 sm:items-end">
-            <img src={img(IMG.margaret, 700, 860)} srcset={set(IMG.margaret, [420, 700, 900], 1.23)} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, calc(100vw - 40px)" width="700" height="860" loading="lazy" decoding="async" alt="Margaret, a patient, smiling at home" class="w-full aspect-[4/3] sm:aspect-[4/5] rounded-[var(--radius-media)] object-cover" />
-            <div>
-              <p class="text-step--1 text-slate-soft">Worried about cost</p>
-              <blockquote class="mt-3"><p class="display text-step-3">"The written price was exactly what I paid. I wish I had not waited six years."</p></blockquote>
-              <figcaption class="mt-6"><p class="font-medium">Margaret, 64</p><p class="text-step--1 text-slate-soft">Single implant, lower molar · paid monthly</p></figcaption>
-            </div>
-          </figure>
-          <div class="lg:col-span-4 lg:border-l lg:border-line lg:pl-8 divide-y divide-line">
-            {[
-              { who: 'Graham, 58', what: 'Two implants and a bridge', fear: 'Worried about pain', q: '"With the sedation I barely remember it. I was back at work two days later, and I can eat steak again."', image: IMG.graham, alt: 'Graham, a patient, smiling' },
-              { who: 'Anita, 51', what: 'Single implant, front tooth', fear: 'Unsure if suitable', q: '"Dr Reyes showed me my scan on screen and explained exactly why I was suitable. No hard sell at all."', image: IMG.anita, alt: 'Anita, a patient, outdoors' },
-            ].map((s) => (
-              <figure class="flex gap-5 py-6 first:pt-0">
-                <div class="flex-1">
-                  <p class="text-step--1 text-slate-soft">{s.fear}</p>
-                  <blockquote class="mt-2"><p class="font-medium">{s.q}</p></blockquote>
-                  <figcaption class="mt-3 text-step--1"><span class="font-medium">{s.who}</span><span class="text-slate-soft"> · {s.what}</span></figcaption>
-                </div>
-                <img src={img(s.image, 220, 280)} width="110" height="140" loading="lazy" decoding="async" alt={s.alt} class="h-28 w-22 shrink-0 rounded-xl object-cover" />
-              </figure>
+        <div class="mt-8 grid gap-8 lg:grid-cols-12 lg:items-center" aria-live="polite">
+          <div class="relative lg:col-span-5 aspect-[16/10] lg:aspect-auto lg:h-[62svh] overflow-hidden rounded-[var(--radius-media)]">
+            {stories.map((s, i) => (
+              <img src={img(s.image, 800, 1000)} srcset={set(s.image, [480, 800], 1.25)} sizes="(min-width: 1024px) 34vw, calc(100vw - 40px)" width="800" height="1000" loading="lazy" decoding="async" alt={s.alt} class="absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-700 data-[on=false]:opacity-0 data-[on=false]:scale-105" data-story-img={i} data-on={i === 0 ? 'true' : 'false'} />
             ))}
           </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 7. MEET THE DENTIST. Inspired by Kalstore "Meet the founder" (Mobbin): a colour block with the bio set large, beside a big portrait.
-         Story: a named, qualified person behind the promise, with the GDC details the rules require. -->
-    <section class="wrap pb-20 lg:pb-28" aria-labelledby="dentist-title">
-      <div class="reveal grid overflow-hidden rounded-[1.75rem] lg:grid-cols-2">
-        <div class="flex flex-col justify-between gap-10 bg-slate p-7 text-chalk sm:p-10 lg:p-14">
-          <div>
-            <p class="text-mist">Your implant dentist</p>
-            <h2 id="dentist-title" class="mt-2 text-step-4 lg:text-step-5">Dr Daniel Reyes</h2>
-            <p class="mt-6 display text-step-1 sm:text-step-2 leading-snug font-medium text-chalk/95">"Most of my patients waited years because they were worried about cost or pain. My job is to take both off the table: a clear price in writing, and a calm appointment where you can ask anything."</p>
+          <div class="lg:col-span-6 lg:col-start-7 grid">
+            {stories.map((s, i) => (
+              <figure class="[grid-area:1/1] transition-[opacity,transform] duration-500 data-[on=false]:opacity-0 data-[on=false]:translate-y-3 data-[on=false]:pointer-events-none" data-story={i} data-on={i === 0 ? 'true' : 'false'} aria-hidden={i === 0 ? 'false' : 'true'}>
+                <p class="inline-flex rounded-full bg-cloud px-3 py-1 text-step--1">{s.fear}</p>
+                <blockquote class="mt-5"><p class="display text-step-2 sm:text-step-3 leading-[1.12]">"{s.q}"</p></blockquote>
+                <figcaption class="mt-6"><p class="font-medium">{s.who}</p><p class="text-step--1 text-slate-soft">{s.what}</p></figcaption>
+              </figure>
+            ))}
+            <div class="mt-8 flex items-center justify-between border-t border-line pt-5">
+              <button type="button" class="inline-flex items-center gap-2 font-medium" data-prev aria-label="Previous story"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Previous</button>
+              <p class="text-step--1 text-slate-soft tabular-nums"><span data-story-n>01</span> / 03</p>
+              <button type="button" class="inline-flex items-center gap-2 font-medium" data-next aria-label="Next story">Next<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            </div>
           </div>
-          <dl class="grid grid-cols-2 gap-6 border-t border-line-dark pt-6 text-step--1">
-            <div><dt class="text-mist">Qualified</dt><dd class="mt-1 font-medium">BDS, Leeds, UK (2008)</dd></div>
-            <div><dt class="text-mist">Implant training</dt><dd class="mt-1 font-medium">MSc Implant Dentistry, UK (2014)</dd></div>
-            <div><dt class="text-mist">Implants placed</dt><dd class="mt-1 font-medium">1,200+</dd></div>
-            <div><dt class="text-mist">Registered</dt><dd class="mt-1 font-medium">General Dental Council</dd></div>
-          </dl>
         </div>
-        <img src={img(IMG.dentist, 900, 1000)} srcset={set(IMG.dentist, [480, 720, 900, 1200], 1.11)} sizes="(min-width: 1024px) 39rem, calc(100vw - 40px)" width="900" height="1000" loading="lazy" decoding="async" alt="Dr Daniel Reyes, smiling, in a dark jacket" class="h-full min-h-[24rem] w-full object-cover object-top" />
       </div>
     </section>
 
-    <!-- 8. QUESTIONS. Inspired by metic. "Frequent questions" (Mobbin): sticky title on the left, numbered accordion on the right.
-         Story: the last objections, answered plainly, with a human to call. -->
-    <section class="bg-chalk" aria-labelledby="faq-title">
-      <div class="wrap py-20 lg:py-28 grid gap-10 lg:grid-cols-12 reveal">
-        <div class="lg:col-span-4 lg:sticky lg:top-8 lg:self-start">
-          <h2 id="faq-title" class="text-step-4 lg:text-step-5">What people ask first.</h2>
-          <p class="mt-5 text-slate-soft">Anything else, ask our treatment coordinator.</p>
+    <!-- 8. MEET THE DENTIST. Colour block with the quote set large, beside a big portrait (Kalstore on Mobbin). Portrait drifts with scroll. -->
+    <section class="screen py-10 lg:py-12 bg-white" aria-labelledby="dentist-title">
+      <div class="wrap w-full">
+        <div class="grid overflow-hidden rounded-[1.75rem] lg:grid-cols-2 lg:max-h-[86svh]" data-anim="rise">
+          <div class="flex flex-col justify-between gap-8 bg-slate p-7 text-white sm:p-10 lg:p-14">
+            <div>
+              <p class="text-mist">Your implant dentist</p>
+              <h2 id="dentist-title" class="mt-2 text-step-4 lg:text-step-5">Dr Daniel Reyes</h2>
+              <p class="mt-6 display text-step-1 sm:text-step-2 leading-snug font-medium">"Most of my patients waited years because they were worried about cost or pain. My job is to take both off the table: a clear price in writing, and a calm appointment where you can ask anything."</p>
+            </div>
+            <dl class="grid grid-cols-2 gap-5 border-t border-line-dark pt-6 text-step--1">
+              <div><dt class="text-mist">Qualified</dt><dd class="mt-1 font-medium">BDS, Leeds, UK (2008)</dd></div>
+              <div><dt class="text-mist">Implant training</dt><dd class="mt-1 font-medium">MSc Implant Dentistry, UK (2014)</dd></div>
+              <div><dt class="text-mist">Implants placed</dt><dd class="mt-1 font-medium">1,200+</dd></div>
+              <div><dt class="text-mist">Registered</dt><dd class="mt-1 font-medium">General Dental Council</dd></div>
+            </dl>
+          </div>
+          <div class="overflow-hidden min-h-[22rem]">
+            <img src={img(IMG.dentist, 900, 1100)} srcset={set(IMG.dentist, [480, 720, 900, 1200], 1.22)} sizes="(min-width: 1024px) 40rem, calc(100vw - 40px)" width="900" height="1100" loading="lazy" decoding="async" alt="Dr Daniel Reyes, smiling, in a dark jacket" class="h-[115%] w-full object-cover object-top" data-parallax />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. QUESTIONS. Sticky title, numbered accordion, only one answer open at a time (metic. on Mobbin, GlowDént list styling). -->
+    <section class="screen py-12 lg:py-14 bg-cloud" aria-labelledby="faq-title">
+      <div class="wrap w-full grid gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-4">
+          <h2 id="faq-title" class="text-step-4 lg:text-step-5" data-anim="words">What people ask first.</h2>
+          <p class="mt-5 text-slate-soft" data-anim="rise">Anything else, ask our treatment coordinator.</p>
           <a href={tel} class="btn-ghost mt-6">Call {phone}</a>
         </div>
-        <div class="lg:col-span-7 lg:col-start-6 border-t-2 border-slate">
+        <div class="lg:col-span-7 lg:col-start-6 border-t-2 border-slate" data-faq>
           {faqs.map((f, i) => (
-            <details class="group border-b border-line" open={i === 0}>
-              <summary class="flex cursor-pointer list-none items-center gap-5 py-6 [&::-webkit-details-marker]:hidden">
-                <span class="w-7 shrink-0 text-step--1 text-slate-soft">{String(i + 1).padStart(2, '0')}</span>
-                <span class="flex-1 display text-step-1 sm:text-step-2">{f.q}</span>
-                <span aria-hidden="true" class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-paper transition-transform duration-300 group-open:rotate-45"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
-              </summary>
-              <p class="pb-7 pl-12 sm:pr-12 text-slate-soft max-w-[62ch]">{f.a}</p>
-            </details>
+            <div class="border-b border-line">
+              <h3>
+                <button type="button" class="group flex w-full items-center gap-5 py-5 text-left" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`faq-${i}`} id={`faq-q-${i}`} data-faq-q>
+                  <span class="w-7 shrink-0 font-body text-step--1 font-normal text-slate-soft">{String(i + 1).padStart(2, '0')}</span>
+                  <span class="flex-1 display text-step-1 sm:text-step-2">{f.q}</span>
+                  <span aria-hidden="true" class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white transition-[transform,background-color] duration-300 group-aria-expanded:rotate-45 group-aria-expanded:bg-saffron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+                </button>
+              </h3>
+              <div id={`faq-${i}`} role="region" aria-labelledby={`faq-q-${i}`} class="grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(.2,.7,.2,1)] grid-rows-[0fr] data-[open=true]:grid-rows-[1fr]" data-open={i === 0 ? 'true' : 'false'} data-faq-a>
+                <div class="overflow-hidden"><p class="pb-6 pl-12 sm:pr-14 text-slate-soft max-w-[62ch]">{f.a}</p></div>
+              </div>
+            </div>
           ))}
         </div>
       </div>
     </section>
 
-    <!-- 9. FINAL CTA. Inspired by Ploy "See Ploy in action" (Mobbin): huge headline beside a step-by-step form.
-         Story: restate the deal in one line and make the first step a single tap. -->
-    <section class="bg-paper" aria-labelledby="final-title" id="book">
-      <div class="wrap py-20 lg:py-28 grid gap-10 lg:grid-cols-12 lg:items-center">
-        <div class="lg:col-span-6 reveal">
-          <h2 id="final-title" class="text-step-5 lg:text-step-7">Find out what your new smile will cost.</h2>
-          <p class="mt-6 text-step-1 text-slate-soft max-w-[30ch]">Free consultation and 3D scan. A fixed price in writing. No obligation.</p>
-          <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-step--1">
-            <a href={tel} class="btn-ghost">Or call {phone}</a>
-            <span class="text-slate-soft">Mon to Fri 8am to 7pm · Sat 9am to 2pm</span>
+    <!-- 10. FINAL CTA. Huge headline beside the step-by-step booking card, on a soft card (GlowDént footer on Dribbble, Ploy on Mobbin). -->
+    <section class="screen py-10 lg:py-12 bg-white" aria-labelledby="final-title" id="book">
+      <div class="wrap w-full">
+        <div class="grid gap-10 rounded-[2rem] bg-cloud p-6 sm:p-10 lg:grid-cols-12 lg:items-center lg:p-12">
+          <div class="lg:col-span-6">
+            <h2 id="final-title" class="text-step-5 lg:text-[clamp(3.6rem,5.4vw,5.2rem)] lg:leading-[0.95]" data-anim="words">Find out what your new smile will cost.</h2>
+            <p class="mt-6 text-step-1 text-slate-soft max-w-[30ch]" data-anim="rise">Free consultation and 3D scan. A fixed price in writing. No obligation.</p>
+            <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-step--1" data-anim="rise">
+              <a href={tel} class="btn-ghost">Or call {phone}</a>
+              <span class="text-slate-soft">Mon to Fri 8am to 7pm · Sat 9am to 2pm</span>
+            </div>
           </div>
-        </div>
-        <div class="lg:col-span-5 lg:col-start-8">
-          <BookingCard id="final-form" title="Request your free consultation" />
+          <div class="lg:col-span-5 lg:col-start-8">
+            <BookingCard id="final-form" title="Request your free consultation" />
+          </div>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- FOOTER. Inspired by Function (Mobbin): a rounded card with the essentials, regulatory small print below. -->
-  <footer class="bg-paper pb-28 lg:pb-12">
+  <!-- FOOTER -->
+  <footer class="bg-white pb-28 lg:pb-12">
     <div class="wrap">
-      <div class="grid gap-10 rounded-[1.75rem] bg-slate p-8 text-chalk sm:p-12 md:grid-cols-12">
+      <div class="grid gap-10 rounded-[1.75rem] bg-slate p-8 text-white sm:p-12 md:grid-cols-12">
         <div class="md:col-span-5">
           <p class="display text-step-3">Northgate Dental Studio</p>
           <p class="mt-3 text-mist">A wholly private dental practice in Leeds city centre.</p>
@@ -359,108 +441,30 @@ const description = 'Free implant consultation and 3D scan at Northgate Dental S
     </div>
   </footer>
 
-  <!-- Mobile sticky CTA: shown only while neither booking card is on screen -->
-  <div class="fixed inset-x-0 bottom-0 z-20 p-3 lg:hidden translate-y-[120%] transition-transform duration-300" data-sticky>
-    <div class="flex gap-2 rounded-full bg-slate p-1.5 shadow-[0_12px_30px_-10px_rgba(22,33,42,0.6)]">
-      <a href="#hero-form" class="btn-primary flex-1 !min-h-12">Book free consultation</a>
-      <a href={tel} aria-label={`Call ${phone}`} class="grid w-12 shrink-0 place-items-center rounded-full text-chalk ring-1 ring-line-dark">
+  <!-- BOOKING DRAWER: every "Book" button opens this. Side panel on desktop, bottom sheet on phones. -->
+  <div class="fixed inset-0 z-40 invisible" data-drawer aria-hidden="true">
+    <div class="absolute inset-0 bg-ink/40 opacity-0 transition-opacity duration-500 backdrop-blur-[2px]" data-drawer-overlay></div>
+    <div role="dialog" aria-modal="true" aria-label="Book your free consultation" class="absolute inset-x-0 bottom-0 max-h-[92svh] overflow-y-auto rounded-t-[1.75rem] bg-white p-5 translate-y-full transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] sm:inset-y-0 sm:left-auto sm:right-0 sm:w-[30rem] sm:max-h-none sm:rounded-none sm:rounded-l-[1.75rem] sm:p-8 sm:translate-y-0 sm:translate-x-full" data-drawer-panel data-lenis-prevent>
+      <div class="mb-4 flex justify-end">
+        <button type="button" class="grid h-11 w-11 place-items-center rounded-full bg-cloud" aria-label="Close" data-close-booking><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <BookingCard id="drawer-form" flat />
+    </div>
+  </div>
+
+  <!-- Mobile sticky CTA: shown once the hero button scrolls away, hidden at the final booking section -->
+  <div class="fixed inset-x-0 bottom-0 z-20 p-3 lg:hidden translate-y-[120%] transition-transform duration-500" data-sticky>
+    <div class="flex gap-2 rounded-full bg-slate p-1.5 shadow-[0_12px_30px_-10px_rgba(18,27,34,0.6)]">
+      <button type="button" class="btn-primary flex-1 !min-h-12" data-open-booking>Book free consultation</button>
+      <a href={tel} aria-label={`Call ${phone}`} class="grid w-12 shrink-0 place-items-center rounded-full text-white ring-1 ring-line-dark">
         <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
       </a>
     </div>
   </div>
 
   <script>
-    const gbp = (n: number, dp = 0) => '£' + n.toLocaleString('en-GB', { minimumFractionDigits: dp, maximumFractionDigits: dp });
-
-    // Price estimator: 0% over 12 months, 9.9% APR representative over 36 and 60 months
-    const calc = document.querySelector<HTMLElement>('[data-calc]');
-    if (calc) {
-      const q = (s: string) => calc.querySelector(s)!;
-      const monthly = (p: number, apr: number, n: number) => {
-        if (apr === 0) return p / n;
-        const r = Math.pow(1 + apr, 1 / 12) - 1;
-        return (p * r) / (1 - Math.pow(1 + r, -n));
-      };
-      const update = (teeth: number) => {
-        const total = teeth * 2250;
-        q('[data-total]').textContent = gbp(total);
-        q('[data-m12]').textContent = gbp(total / 12, 2);
-        q('[data-t12]').textContent = gbp(total);
-        for (const n of [36, 60]) {
-          const m = Math.round(monthly(total, 0.099, n) * 100) / 100;
-          q(`[data-m${n}]`).textContent = gbp(m, 2);
-          q(`[data-t${n}]`).textContent = gbp(m * n, 2);
-        }
-      };
-      q('[data-rep]').textContent = gbp(Math.round(monthly(2250, 0.099, 36) * 100) / 100, 2);
-      calc.querySelectorAll<HTMLButtonElement>('[data-n]').forEach((b) => b.addEventListener('click', () => {
-        calc.querySelectorAll('[data-n]').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
-        update(Number(b.dataset.n));
-      }));
-      update(1);
-    }
-
-    // Scan findings: selecting a finding highlights its pin
-    const list = document.querySelector('[data-findings]');
-    if (list) {
-      list.querySelectorAll<HTMLButtonElement>('[data-finding]').forEach((b) => b.addEventListener('click', () => {
-        const i = b.dataset.finding;
-        list.querySelectorAll('[data-finding]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-        document.querySelectorAll<HTMLElement>('[data-pin]').forEach((p) => (p.dataset.on = String(p.dataset.pin === i)));
-      }));
-    }
-
-    // Booking cards: step 1 is one tap, step 2 collects contact details, then a confirmation
-    document.querySelectorAll<HTMLFormElement>('[data-booking]').forEach((form) => {
-      const step1 = form.querySelector<HTMLElement>('[data-step="1"]')!;
-      const step2 = form.querySelector<HTMLElement>('[data-step="2"]')!;
-      const done = form.querySelector<HTMLElement>('[data-done]')!;
-      const label = form.querySelector<HTMLElement>('[data-step-label]')!;
-      const bar = form.querySelector<HTMLElement>('[data-progress]')!;
-      const err = (k: string, on: boolean) => form.querySelector(`[data-err="${k}"]`)!.classList.toggle('hidden', !on);
-      const goTo = (n: 1 | 2) => {
-        step1.hidden = n !== 1; step2.hidden = n !== 2;
-        label.textContent = `${n} of 2`; bar.style.width = n === 1 ? '50%' : '100%';
-        (n === 2 ? form.querySelector<HTMLInputElement>('[name="name"]') : step1.querySelector<HTMLElement>('[aria-pressed="true"], [data-choice]'))?.focus();
-      };
-      form.querySelectorAll<HTMLButtonElement>('[data-choice]').forEach((b) => b.addEventListener('click', () => {
-        form.querySelectorAll('[data-choice]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-        (form.querySelector('[name="teeth"]') as HTMLInputElement).value = b.dataset.choice!;
-        form.querySelector('[data-picked]')!.textContent = b.dataset.choice!.toLowerCase();
-        goTo(2);
-      }));
-      form.querySelector('[data-back]')!.addEventListener('click', () => goTo(1));
-      form.addEventListener('input', (e) => { const t = e.target as HTMLInputElement; if (t.name === 'name' || t.name === 'phone') err(t.name, false); });
-      form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const d = new FormData(form);
-        const name = String(d.get('name') || '').trim();
-        const phone = String(d.get('phone') || '').replace(/[\s()-]/g, '');
-        const nameOk = name.length >= 2, phoneOk = /^(\+44|0)\d{9,10}$/.test(phone);
-        err('name', !nameOk); err('phone', !phoneOk);
-        if (!nameOk) return form.querySelector<HTMLElement>('[name="name"]')!.focus();
-        if (!phoneOk) return form.querySelector<HTMLElement>('[name="phone"]')!.focus();
-        form.querySelector('[data-done-time]')!.textContent = 'in the ' + String(d.get('time')).split(' (')[0].toLowerCase();
-        step2.hidden = true; done.hidden = false; label.textContent = 'Done'; bar.style.width = '100%';
-        form.querySelector('[data-reassure]')!.classList.add('hidden');
-        done.focus();
-      });
-    });
-
-    // Sticky mobile CTA: visible only when no booking card is on screen
-    const sticky = document.querySelector('[data-sticky]');
-    if (sticky) {
-      const seen = new Map<Element, boolean>();
-      const io = new IntersectionObserver((es) => {
-        es.forEach((e) => seen.set(e.target, e.isIntersecting));
-        sticky.classList.toggle('translate-y-[120%]', [...seen.values()].some(Boolean));
-      });
-      document.querySelectorAll('[data-booking]').forEach((f) => io.observe(f));
-    }
-
-    // Gentle section reveal (CSS skips it when reduced motion is preferred)
-    const rv = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); rv.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
-    document.querySelectorAll('.reveal').forEach((el) => rv.observe(el));
+    import { initPage } from '../scripts/page';
+    initPage();
   </script>
 </body>
 </html>
