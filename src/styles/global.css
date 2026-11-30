@@ -102,7 +102,7 @@ html.lenis, html.lenis body { height: auto; }
   .choice:hover { border-color: var(--color-slate); transform: translateX(3px); }
   .choice[aria-pressed='true'] { border-color: var(--color-slate); background: var(--color-cobalt-wash); }
 
-  .stars { color: var(--color-cobalt); letter-spacing: 0.1em; }
+  .stars { display: inline-flex; align-items: center; gap: 2px; color: var(--color-cobalt); vertical-align: -0.12em; }
 
   /* Word-by-word reveal: each word sits in a mask */
   /* Word masks: extra room top and bottom so tight display leading never clips ascenders or descenders (g, y, p) */

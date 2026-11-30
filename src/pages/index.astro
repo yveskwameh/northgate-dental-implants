@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import BookingCard from '../components/BookingCard.astro';
+import { icons, svg, stars, starSprite } from '../lib/icons';
 
 // Unsplash images served from their CDN at the size each slot needs (free Unsplash licence).
 const img = (id: string, w: number, h?: number) =>
@@ -24,7 +25,7 @@ const IMG = {
 const phone = '0113 496 0123';
 const tel = 'tel:+441134960123';
 const words = (s: string) => s.split(' ');
-const TOOTH = `<svg width="14" height="16" viewBox="0 0 24 28" fill="currentColor" aria-hidden="true"><path d="M6.5 1C3 1 1 3.8 1 7.6c0 3 1.2 5 2 8.1.8 3.3 1.1 11.3 3.6 11.3 2.3 0 2.2-6.6 5.4-6.6s3.1 6.6 5.4 6.6c2.5 0 2.8-8 3.6-11.3.8-3.1 2-5.1 2-8.1C23 3.8 21 1 17.5 1c-2.4 0-3.7 1.3-5.5 1.3S8.9 1 6.5 1z"/></svg>`;
+const TOOTH = svg(icons.tooth, { size: 15, stroke: 1.6 });
 
 const stack = [
   { id: IMG.margaret }, { id: IMG.man }, { id: IMG.woman }, { id: IMG.graham },
@@ -53,9 +54,9 @@ const reviews = [
 const faces = [IMG.margaret, IMG.man, IMG.anita, IMG.woman, IMG.graham, IMG.couple, IMG.margaret, IMG.woman];
 
 const topics = [
-  { key: 'cost', label: 'Cost and finance', icon: '<path d="M16 6.5A4 4 0 0 0 9 9v3m-3 0h8M6 19h12M9 12c0 3-1 5-3 7"/>' },
-  { key: 'comfort', label: 'Comfort and recovery', icon: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>' },
-  { key: 'suitable', label: 'Am I suitable?', icon: '<path d="M5 12l5 5 9-10"/>' },
+  { key: 'cost', label: 'Cost and finance', icon: icons.pound },
+  { key: 'comfort', label: 'Comfort and recovery', icon: icons.heart },
+  { key: 'suitable', label: 'Am I suitable?', icon: icons.checkCircle },
 ];
 const faqs = [
   { t: 'cost', q: 'Is the consultation really free?', a: 'Yes. The consultation, the 3D scan and your written plan cost nothing, and there are no extra fees on the day. You do not have to go ahead, and there is no deposit to hold a place.' },
@@ -70,8 +71,9 @@ const faqs = [
 ];
 
 const marquee = ['Free 3D scan', 'Fixed price in writing', '0% finance', 'Sedation available', 'No obligation', 'Leeds city centre'];
-const arrow = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
-const check = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>`;
+const arrow = svg(icons.arrow, { size: 16, stroke: 2 });
+const check = svg(icons.tick, { size: 15, stroke: 2.4 });
+const STARS = stars(14);
 
 const title = 'Dental implants in Leeds from £2,250 | Free consultation and 3D scan | Northgate Dental Studio';
 const description = 'Free implant consultation and 3D scan at Northgate Dental Studio, Leeds. Leave with a fixed-price written plan. 0% finance available. No obligation.';
@@ -94,6 +96,7 @@ const description = 'Free implant consultation and 3D scan at Northgate Dental S
   </style>
 </head>
 <body>
+  <Fragment set:html={starSprite} />
 
   <!-- INTRO: short wordmark reveal (GlowDént on Dribbble). Under a second, once per session, skipped for reduced motion. -->
   <div class="fixed inset-0 z-50 grid place-items-center bg-white" data-intro aria-hidden="true">
@@ -109,7 +112,7 @@ const description = 'Free implant consultation and 3D scan at Northgate Dental S
       </a>
       <div class="flex items-center gap-2 sm:gap-3">
         <a href={tel} class="inline-flex items-center gap-2 rounded-full bg-cloud px-3.5 py-2.5 text-step--1 font-medium" data-call="header">
-          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
+          <Fragment set:html={svg(icons.call, { size: 17 })} />
           <span class="hidden sm:inline">{phone}</span><span class="sm:hidden">Call</span>
         </a>
         <button type="button" class="hidden md:inline-flex btn-ghost !min-h-11 !px-4 text-step--1" data-open-booking data-source="header">Book free consultation</button>
@@ -139,7 +142,7 @@ const description = 'Free implant consultation and 3D scan at Northgate Dental S
       <div class="wrap w-full grid gap-5 pt-4 md:grid-cols-12 md:items-end">
         <div class="md:col-span-5" data-anim="rise">
           <h1 class="display text-step-1 sm:text-step-2 leading-[1.1]">Dental implants in Leeds, with a free consultation, 3D scan and fixed-price plan.</h1>
-          <p class="mt-3 text-step--1 text-slate-soft">Worth £270. Implants from <strong class="text-slate font-medium">£2,250</strong>, or <strong class="text-slate font-medium">£187.50 a month</strong> at 0% APR. <span class="whitespace-nowrap"><span class="stars" aria-hidden="true">★★★★★</span> <strong class="text-slate font-medium">4.9</strong> on Google</span></p>
+          <p class="mt-3 text-step--1 text-slate-soft">Worth £270. Implants from <strong class="text-slate font-medium">£2,250</strong>, or <strong class="text-slate font-medium">£187.50 a month</strong> at 0% APR. <span class="whitespace-nowrap"><span class="stars mr-1.5" aria-hidden="true" set:html={STARS} /><strong class="text-slate font-medium">4.9</strong> on Google</span></p>
         </div>
         <div class="md:col-span-7 md:col-start-6 rounded-[1.5rem] bg-cloud p-4 sm:p-5" data-anim="rise" data-hero-cta>
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -162,7 +165,7 @@ const description = 'Free implant consultation and 3D scan at Northgate Dental S
       <div class="marquee" data-marquee aria-hidden="true">
         {[0, 1].map(() => (
           <div class="flex shrink-0 items-center">
-            {marquee.map((m) => (<span class="display flex items-center text-step-2 sm:text-step-3 whitespace-nowrap px-6">{m}<span class="ml-12 text-cobalt">✳</span></span>))}
+            {marquee.map((m) => (<span class="display flex items-center text-step-2 sm:text-step-3 whitespace-nowrap px-6">{m}<span class="ml-12 inline-flex text-cobalt" set:html={svg(icons.sparkles, { size: 26, stroke: 1.6 })} /></span>))}
           </div>
         ))}
       </div>
@@ -179,7 +182,7 @@ const description = 'Free implant consultation and 3D scan at Northgate Dental S
           {words(" three off the table before you commit to anything.").map((w) => <span data-sw>{w} </span>)}
         </h2>
         <dl class="mx-auto mt-14 grid max-w-3xl grid-cols-3 gap-3">
-          <div class="rounded-2xl bg-cloud px-3 py-5"><dt class="text-step--1 text-slate-soft">Google rating</dt><dd class="display text-step-3 sm:text-step-5"><span data-count="4.9" data-dp="1">4.9</span><span class="text-cobalt">★</span></dd></div>
+          <div class="rounded-2xl bg-cloud px-3 py-5"><dt class="text-step--1 text-slate-soft">Google rating</dt><dd class="display text-step-3 sm:text-step-5"><span class="inline-flex items-center gap-[0.16em]"><span data-count="4.9" data-dp="1">4.9</span><span class="inline-flex translate-y-[0.03em] text-cobalt" set:html={svg(icons.star, { size: 24, stroke: 1, fill: true, cls: "h-[0.5em] w-[0.5em]" })} /></span></dd></div>
           <div class="rounded-2xl bg-cloud px-3 py-5"><dt class="text-step--1 text-slate-soft">Implants placed</dt><dd class="display text-step-3 sm:text-step-5"><span data-count="1200">1,200</span>+</dd></div>
           <div class="rounded-2xl bg-cloud px-3 py-5"><dt class="text-step--1 text-slate-soft">Years in Leeds</dt><dd class="display text-step-3 sm:text-step-5"><span data-count="14">14</span></dd></div>
         </dl>
@@ -216,7 +219,7 @@ const description = 'Free implant consultation and 3D scan at Northgate Dental S
             </div>
           </article>
           <article class="flex flex-col justify-between rounded-[1.5rem] bg-white p-5 min-h-[15rem] lg:min-h-0 lg:col-span-3" data-anim="tile">
-            <span class="grid h-11 w-11 place-items-center rounded-full bg-cobalt-wash text-cobalt"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/></svg></span>
+            <span class="grid h-11 w-11 place-items-center rounded-full bg-cobalt-wash text-cobalt"><Fragment set:html={svg(icons.invoice, { size: 22 })} /></span>
             <div><h3 class="text-step-2">Fixed-price plan</h3><p class="mt-1 text-step--1 text-slate-soft">Every stage and every cost on one page, in writing. Yours to keep, same day.</p></div>
           </article>
           <article class="flex flex-col justify-between rounded-[1.5rem] bg-slate p-5 text-white min-h-[15rem] lg:min-h-0 sm:col-span-2 lg:col-span-6" data-anim="tile">
@@ -363,9 +366,9 @@ const description = 'Free implant consultation and 3D scan at Northgate Dental S
             <div>
               <p class="text-step--1 text-slate-soft">Teeth to replace</p>
               <div class="mt-2 flex items-center gap-2">
-                <button type="button" class="grid h-12 w-12 place-items-center rounded-full bg-cloud text-step-1 transition-colors hover:bg-[#e7ebf3] disabled:opacity-40" data-teeth-step="-1" aria-label="One fewer tooth">−</button>
+                <button type="button" class="grid h-12 w-12 place-items-center rounded-full bg-cloud text-step-1 transition-colors hover:bg-[#e7ebf3] disabled:opacity-40" data-teeth-step="-1" aria-label="One fewer tooth"><Fragment set:html={svg(icons.minus, { size: 18, stroke: 2 })} /></button>
                 <p class="w-20 text-center"><span class="display block text-step-4 leading-none tabular-nums" data-teeth-num aria-live="polite">1</span><span class="text-[0.75rem] text-slate-soft" data-teeth-word>tooth</span></p>
-                <button type="button" class="grid h-12 w-12 place-items-center rounded-full bg-cloud text-step-1 transition-colors hover:bg-[#e7ebf3] disabled:opacity-40" data-teeth-step="1" aria-label="One more tooth">+</button>
+                <button type="button" class="grid h-12 w-12 place-items-center rounded-full bg-cloud text-step-1 transition-colors hover:bg-[#e7ebf3] disabled:opacity-40" data-teeth-step="1" aria-label="One more tooth"><Fragment set:html={svg(icons.plus, { size: 18, stroke: 2 })} /></button>
               </div>
             </div>
             <div class="md:text-center">
@@ -413,14 +416,14 @@ const description = 'Free implant consultation and 3D scan at Northgate Dental S
           ))}
         </div>
         <h2 id="reviews-title" class="mt-6 text-step-4 lg:text-step-5" data-anim="words">Trusted by patients across Leeds.</h2>
-        <p class="mt-3 inline-flex items-center gap-2 rounded-full bg-cloud px-4 py-2 text-step--1" data-anim="rise"><span class="stars" aria-hidden="true">★★★★★</span><strong class="font-medium">4.9</strong> average from 312 Google reviews</p>
+        <p class="mt-3 inline-flex items-center gap-2 rounded-full bg-cloud px-4 py-2 text-step--1" data-anim="rise"><span class="stars" aria-hidden="true" set:html={STARS} /><strong class="font-medium">4.9</strong> average from 312 Google reviews</p>
       </div>
       <div class="wrap w-full mt-10 grid gap-3 md:grid-cols-3 text-left">
         {reviews.map((r, i) => (
           <figure class:list={['flex flex-col justify-between gap-6 rounded-[1.5rem] p-6 sm:p-7', i === 0 ? 'bg-slate text-white md:-translate-y-4' : 'bg-cloud']} data-anim="tile">
             <div>
               <div class="flex items-center justify-between gap-3">
-                <span class="stars text-step--1" aria-label="5 out of 5 stars">★★★★★</span>
+                <span class="stars" role="img" aria-label="5 out of 5 stars" set:html={STARS} />
                 <span class:list={['rounded-full px-3 py-1 text-[0.78rem]', i === 0 ? 'bg-white/10 text-mist' : 'bg-white text-slate-soft']}>{r.fear}</span>
               </div>
               <blockquote class="mt-5"><p class="display text-step-1 leading-snug">"{r.q}"</p></blockquote>
@@ -475,7 +478,7 @@ const description = 'Free implant consultation and 3D scan at Northgate Dental S
             {topics.map((t, i) => (
               <button type="button" role="tab" id={`topic-${t.key}`} aria-controls="faq-list" aria-selected={i === 0 ? 'true' : 'false'} data-topic={t.key}
                 class="group flex shrink-0 items-center gap-3 rounded-2xl bg-white/70 px-3.5 py-2.5 text-left transition-colors duration-300 hover:bg-white aria-selected:bg-slate aria-selected:text-white lg:px-4 lg:py-3.5">
-                <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-cloud text-slate transition-colors duration-300 group-aria-selected:bg-cobalt-soft group-aria-selected:text-ink"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={t.icon} /></span>
+                <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-cloud text-slate transition-colors duration-300 group-aria-selected:bg-cobalt-soft group-aria-selected:text-ink"><Fragment set:html={svg(t.icon, { size: 18 })} /></span>
                 <span class="font-medium whitespace-nowrap lg:flex-1">{t.label}</span>
                 <span class="hidden text-step--1 opacity-60 lg:inline">{faqs.filter((f) => f.t === t.key).length} questions</span>
               </button>
@@ -488,7 +491,7 @@ const description = 'Free implant consultation and 3D scan at Northgate Dental S
               <p class="text-step--1 text-slate-soft">Talk it through with Dr Reyes at your free consultation.</p>
               <div class="mt-3 flex flex-wrap items-center gap-2">
                 <button type="button" class="btn-primary !min-h-11 !px-4 text-step--1" data-open-booking data-source="faq">Book a free visit <span class="arrow" set:html={arrow} /></button>
-                <a href={tel} class="inline-flex min-h-11 items-center gap-2 rounded-full bg-cloud px-4 text-step--1 font-medium transition-colors hover:bg-mist/50" data-call="faq"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>{phone}</a>
+                <a href={tel} class="inline-flex min-h-11 items-center gap-2 rounded-full bg-cloud px-4 text-step--1 font-medium transition-colors hover:bg-mist/50" data-call="faq"><Fragment set:html={svg(icons.call, { size: 16 })} />{phone}</a>
               </div>
             </div>
           </div>
@@ -503,7 +506,7 @@ const description = 'Free implant consultation and 3D scan at Northgate Dental S
                 <button type="button" class="group flex w-full items-center gap-4 px-5 py-4 sm:px-6 sm:py-5 text-left" aria-expanded={first ? 'true' : 'false'} aria-controls={`faq-${i}`} id={`faq-q-${i}`} data-faq-q>
                   <span class="display w-7 shrink-0 text-step-0 text-slate-soft transition-colors group-aria-expanded:text-cobalt">0{n}</span>
                   <span class="flex-1 display text-step-1">{f.q}</span>
-                  <span aria-hidden="true" class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-cloud transition-[transform,background-color] duration-300 group-aria-expanded:rotate-45 group-aria-expanded:bg-cobalt group-aria-expanded:text-white"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+                  <span aria-hidden="true" class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-cloud transition-[transform,background-color] duration-300 group-aria-expanded:rotate-45 group-aria-expanded:bg-cobalt group-aria-expanded:text-white"><Fragment set:html={svg(icons.plus, { size: 16, stroke: 2 })} /></span>
                 </button>
               </h3>
               <div id={`faq-${i}`} role="region" aria-labelledby={`faq-q-${i}`} class="grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(.2,.7,.2,1)] grid-rows-[0fr] data-[open=true]:grid-rows-[1fr]" data-open={first ? 'true' : 'false'} data-faq-a>
@@ -585,7 +588,7 @@ const description = 'Free implant consultation and 3D scan at Northgate Dental S
     <div role="dialog" aria-modal="true" aria-label="Book your free consultation" class="absolute inset-x-0 bottom-0 max-h-[92svh] overflow-y-auto rounded-t-[1.75rem] bg-white p-5 translate-y-full transition-[translate] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] sm:inset-y-0 sm:left-auto sm:right-0 sm:w-[30rem] sm:max-h-none sm:rounded-none sm:rounded-l-[1.75rem] sm:p-8 sm:translate-y-0 sm:translate-x-full" data-drawer-panel data-lenis-prevent>
       <div class="mb-3 flex items-center justify-between">
         <p class="text-step--1 text-slate-soft" data-estimate-note hidden></p>
-        <button type="button" class="ml-auto grid h-11 w-11 place-items-center rounded-full bg-cloud" aria-label="Close" data-close-booking><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <button type="button" class="ml-auto grid h-11 w-11 place-items-center rounded-full bg-cloud" aria-label="Close" data-close-booking><Fragment set:html={svg(icons.close, { size: 18, stroke: 2 })} /></button>
       </div>
       <BookingCard id="drawer-form" flat />
     </div>
@@ -596,7 +599,7 @@ const description = 'Free implant consultation and 3D scan at Northgate Dental S
     <div class="flex gap-2 rounded-full bg-slate p-1.5 shadow-[0_12px_30px_-10px_rgba(11,18,36,0.6)]">
       <button type="button" class="btn-primary btn-light flex-1 !min-h-12" data-open-booking data-source="sticky">Book free consultation</button>
       <a href={tel} aria-label={`Call ${phone}`} class="grid w-12 shrink-0 place-items-center rounded-full text-white ring-1 ring-line-dark" data-call="sticky">
-        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
+        <Fragment set:html={svg(icons.call, { size: 21 })} />
       </a>
     </div>
   </div>
@@ -606,7 +609,7 @@ const description = 'Free implant consultation and 3D scan at Northgate Dental S
     <span class="mono">YK
       <svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 5" stroke-linecap="round"/></svg>
     </span>
-    <span class="more"><span><span class="lbl"><span class="block opacity-60 text-[0.72rem]">Designed by</span><span class="font-medium">Yves Kwameh</span></span><i><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></i></span></span>
+    <span class="more"><span><span class="lbl"><span class="block opacity-60 text-[0.72rem]">Designed by</span><span class="font-medium">Yves Kwameh</span></span><i set:html={svg(icons.arrowUpRight, { size: 14, stroke: 2 })} /></span></span>
   </a>
 
   <script>

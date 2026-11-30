@@ -1,4 +1,5 @@
 ---
+import { icons, svg, stars } from '../lib/icons';
 // Two-step booking card. Step 1 is a single tap (low commitment), step 2 asks for contact details.
 // Built for conversion: next available date, social proof, and what happens next, all next to the form.
 interface Props { id: string; title?: string; flat?: boolean; compact?: boolean }
@@ -27,7 +28,7 @@ const options = [
       {options.map(([label, hint]) => (
         <button type="button" class="choice" data-choice={label} aria-pressed="false">
           <span><span class="block font-medium">{label}</span><span class="block text-step--1 text-slate-soft">{hint}</span></span>
-          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          <Fragment set:html={svg(icons.arrow, { size: 18, stroke: 2 })} />
         </button>
       ))}
     </div>
@@ -76,7 +77,7 @@ const options = [
   </div>
 
   <div class:list={["mt-5 rounded-2xl bg-cloud p-4", compact && "hidden"]} data-reassure>
-    <p class="flex items-center gap-2 text-step--1"><span class="stars" aria-hidden="true">★★★★★</span><strong class="font-medium">4.9</strong><span class="text-slate-soft">from 312 Google reviews</span></p>
+    <p class="flex items-center gap-2 text-step--1"><span class="stars" aria-hidden="true" set:html={stars(13)} /><strong class="font-medium">4.9</strong><span class="text-slate-soft">from 312 Google reviews</span></p>
     <p class="mt-1.5 text-[0.85rem] text-slate-soft">"Dr Reyes showed me my scan on screen and explained exactly why I was suitable. No hard sell at all." Anita, 51</p>
   </div>
   <p class="mt-3 text-[0.8rem] text-slate-soft" data-reassure>No obligation. One free consultation and scan per new patient. GDC-registered implant dentist.</p>
