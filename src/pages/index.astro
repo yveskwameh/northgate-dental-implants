@@ -77,6 +77,73 @@ const STARS = stars(14);
 
 const title = 'Dental implants in Leeds from £2,250 | Free consultation and 3D scan | Northgate Dental Studio';
 const description = 'Free implant consultation and 3D scan at Northgate Dental Studio, Leeds. Leave with a fixed-price written plan. 0% finance available. No obligation.';
+
+// SEO. This is a concept site for a made-up clinic, so the page stays out of search results (noindex, follow):
+// the markup shows the full on-page setup a real Leeds clinic would get, without competing with real clinics.
+// The indexed page is /case-study/, which ranks for Yves's own name and work.
+const site = (Astro.site?.href ?? 'https://northgate-dental-implants.vercel.app/').replace(/\/$/, '');
+const canonical = `${site}/`;
+const ogImage = `${site}/og.png`;
+const clinicId = `${site}/#clinic`;
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Dentist',
+      '@id': clinicId,
+      name: 'Northgate Dental Studio',
+      description: 'A private dental practice in Leeds city centre offering dental implants, with a free consultation, 3D CBCT scan and fixed-price written plan.',
+      url: canonical,
+      telephone: '+44 113 496 0123',
+      email: 'hello@northgatedental.example',
+      image: ogImage,
+      logo: `${site}/favicon.svg`,
+      priceRange: '££',
+      currenciesAccepted: 'GBP',
+      isAcceptingNewPatients: true,
+      address: { '@type': 'PostalAddress', streetAddress: '12 Northgate Row', addressLocality: 'Leeds', postalCode: 'LS1 0XX', addressRegion: 'West Yorkshire', addressCountry: 'GB' },
+      areaServed: [{ '@type': 'City', name: 'Leeds' }, { '@type': 'AdministrativeArea', name: 'West Yorkshire' }],
+      openingHoursSpecification: [
+        { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '08:00', closes: '19:00' },
+        { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Saturday', opens: '09:00', closes: '14:00' },
+      ],
+      availableService: {
+        '@type': 'MedicalProcedure',
+        name: 'Dental implants',
+        alternateName: ['Single tooth implant', 'Implant-retained bridge'],
+        procedureType: 'https://schema.org/SurgicalProcedure',
+        bodyLocation: 'Jaw',
+        howPerformed: 'A titanium implant is placed in the jawbone under local anaesthetic, with sedation available. A custom crown is fitted once the implant has bonded with the bone, usually 3 to 6 months later.',
+      },
+      makesOffer: [
+        { '@type': 'Offer', name: 'Free implant consultation, 3D CBCT scan and written treatment plan', price: '0', priceCurrency: 'GBP', eligibleCustomerType: 'New patients aged 18 or over' },
+        { '@type': 'Offer', name: 'Single dental implant with crown', priceSpecification: { '@type': 'PriceSpecification', minPrice: '2250', priceCurrency: 'GBP' } },
+      ],
+      employee: {
+        '@type': 'Person',
+        name: 'Dr Daniel Reyes',
+        jobTitle: 'Implant dentist',
+        hasCredential: [{ '@type': 'EducationalOccupationalCredential', name: 'BDS (Leeds, UK)' }, { '@type': 'EducationalOccupationalCredential', name: 'MSc Implant Dentistry (UK)' }],
+      },
+    },
+    {
+      '@type': 'WebPage',
+      '@id': `${canonical}#webpage`,
+      url: canonical,
+      name: title,
+      description,
+      inLanguage: 'en-GB',
+      about: { '@id': clinicId },
+      primaryImageOfPage: ogImage,
+      creator: { '@type': 'Person', name: 'Yves Kwameh', url: 'https://yveskwameh.com' },
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': `${canonical}#faq`,
+      mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+    },
+  ],
+};
 ---
 <!doctype html>
 <html lang="en-GB">
@@ -86,8 +153,21 @@ const description = 'Free implant consultation and 3D scan at Northgate Dental S
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{title}</title>
   <meta name="description" content={description} />
-  <meta name="robots" content="noindex" />
+  <meta name="robots" content="noindex, follow" />
+  <link rel="canonical" href={canonical} />
   <meta name="theme-color" content="#ffffff" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="en_GB" />
+  <meta property="og:site_name" content="Northgate Dental Studio" />
+  <meta property="og:title" content="Dental implants in Leeds, with a free consultation and 3D scan" />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogImage} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Northgate Dental Studio: dental implants in Leeds from £2,250, free consultation and 3D scan" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(schema)} />
   <link rel="preconnect" href="https://images.unsplash.com" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <style is:inline>
@@ -106,7 +186,7 @@ const description = 'Free implant consultation and 3D scan at Northgate Dental S
   <!-- HEADER: logo only (ad landing page), phone visible at all sizes, one booking action -->
   <header class="absolute inset-x-0 top-0 z-30">
     <div class="wrap flex items-center justify-between py-5">
-      <a href="#top" class="flex items-center gap-2.5" aria-label="Northgate Dental Studio, home">
+      <a href="#top" class="flex items-center gap-2.5">
         <svg width="34" height="34" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#131d37"/><path d="M8 20V8l12 12V8" stroke="#a9bcff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span class="display text-[1.2rem] leading-none">Northgate<span class="block font-body font-normal text-[0.7rem] tracking-[0.14em] uppercase text-slate-soft mt-1">Dental Studio</span></span>
       </a>
@@ -125,7 +205,8 @@ const description = 'Free implant consultation and 3D scan at Northgate Dental S
     <!-- 1. HERO (kept from v3, which Yves liked). The form now starts in the hero: one tap on "how many teeth" opens the booking card at step 2. -->
     <section class="screen relative overflow-hidden pt-24 pb-6 sm:pb-8">
       <div class="wrap w-full flex-1 flex flex-col justify-center">
-        <p class="giant text-center select-none" aria-label="Eat. Laugh. Smile again." data-hero-type>
+        <span class="sr-only">Eat. Laugh. Smile again.</span>
+        <p class="giant text-center select-none" aria-hidden="true" data-hero-type>
           <span class="flex flex-wrap items-center justify-center gap-x-[0.18em]">
             <span class="w" aria-hidden="true"><span>Eat.</span></span>
             <span class="relative inline-block align-middle w-[0.95em] h-[1.18em] mx-[0.04em] sm:-my-[0.1em]" data-stack aria-hidden="true">
@@ -161,7 +242,7 @@ const description = 'Free implant consultation and 3D scan at Northgate Dental S
     </section>
 
     <!-- MOVING WORDS (Musemind). A soft grey band instead of border lines. -->
-    <div class="overflow-hidden bg-cloud py-5" aria-label={marquee.join(', ')}>
+    <div class="overflow-hidden bg-cloud py-5" role="region" aria-label={marquee.join(', ')}>
       <div class="marquee" data-marquee aria-hidden="true">
         {[0, 1].map(() => (
           <div class="flex shrink-0 items-center">
@@ -579,7 +660,7 @@ const description = 'Free implant consultation and 3D scan at Northgate Dental S
       <div class="mt-8 grid gap-4 text-[0.82rem] leading-relaxed text-slate-soft md:grid-cols-3">
         <p>Dr Daniel Reyes BDS (Leeds, UK), MSc Implant Dentistry (UK). GDC No. 000000. Regulated by the <a class="underline underline-offset-2" href="https://www.gdc-uk.org" rel="noopener">General Dental Council</a>, 37 Wimpole Street, London W1G 8DQ.</p>
         <p>Free consultation offer: one per new patient aged 18 or over. Includes a consultation, 3D CBCT scan and written treatment plan, with no other charges. Results vary from person to person.</p>
-        <p>Finance is subject to status and provided by a third-party lender authorised by the Financial Conduct Authority. © Northgate Dental Studio. Concept site designed and built by Yves Kwameh.</p>
+        <p>Finance is subject to status and provided by a third-party lender authorised by the Financial Conduct Authority. © Northgate Dental Studio. Concept site designed and built by <a class="underline underline-offset-2" href="https://yveskwameh.com" rel="author">Yves Kwameh</a>. <a class="underline underline-offset-2" href="/case-study/">Read the case study</a>.</p>
       </div>
     </div>
   </footer>

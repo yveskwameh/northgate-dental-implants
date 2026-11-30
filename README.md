@@ -28,3 +28,9 @@ Import the repo; Vercel detects Astro. Defaults work:
 - The booking form is front end only (validation and thank-you state). Connect it to Formspree, Basin or a Vercel function to receive leads.
 - Booking events are pushed to `window.dataLayer` (booking_open, booking_step1, booking_submit, booking_day, call_click, faq_topic) for Google Tag Manager.
 - The price section has a second layout for comparison at `/?price=b`.
+
+## SEO
+- `/` is the clinic page. It carries the full on-page setup a real clinic would get (title, meta description, canonical, Open Graph, Dentist, WebPage and FAQPage JSON-LD), but is set to `noindex, follow`, because the clinic is made up and the page should not compete with real clinics or reach patients. Lighthouse SEO therefore shows "Page is blocked from indexing" there on purpose.
+- `/case-study/` is the indexed page: a write-up of the design, build and SEO, with Person, Article and BreadcrumbList JSON-LD, linking to yveskwameh.com.
+- `public/robots.txt` allows crawling (so search engines can see the noindex) and points to `public/sitemap.xml`, which lists only the case study.
+- Social card images: `public/og.png` and `public/og-case-study.png` (1200 by 630).
