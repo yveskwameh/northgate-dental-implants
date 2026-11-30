@@ -1,4 +1,4 @@
-// Northgate v4: smooth scrolling (Lenis), scroll animation (GSAP + ScrollTrigger), interactions and booking tracking.
+// Northgate v5: smooth scrolling (Lenis), scroll animation (GSAP + ScrollTrigger), interactions and booking tracking.
 // Everything animated is skipped when the visitor prefers reduced motion; the page then works as a plain static page.
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -22,13 +22,19 @@ const monthly = (p: number, apr: number, n: number) => {
   return (p * r) / (1 - Math.pow(1 + r, -n));
 };
 
-// Next free consultation: the first weekday at least two days from today
-function nextSlot() {
+// Free consultation days: weekdays starting at least two days from today
+function nextDays(n: number) {
+  const out: Date[] = [];
   const d = new Date();
   d.setDate(d.getDate() + 2);
-  while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1);
-  return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  while (out.length < n) {
+    if (d.getDay() !== 0 && d.getDay() !== 6) out.push(new Date(d));
+    d.setDate(d.getDate() + 1);
+  }
+  return out;
 }
+const fmtDay = (d: Date) => d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+const nextSlot = () => fmtDay(nextDays(1)[0]);
 
 export function initPage() {
   const reduced = document.documentElement.classList.contains('rm');
@@ -92,10 +98,11 @@ export function initPage() {
       err('name', !nameOk); err('phone', !phoneOk);
       if (!nameOk) return $<HTMLElement>('[name="name"]', form).focus();
       if (!phoneOk) return $<HTMLElement>('[name="phone"]', form).focus();
-      $('[data-done-time]', form).textContent = 'in the ' + String(d.get('time') || 'morning').toLowerCase();
+      const day = String(d.get('day') || '');
+      $('[data-done-time]', form).textContent = 'in the ' + String(d.get('time') || 'morning').toLowerCase() + (day ? `, to book you in for ${day}` : '');
       step2.hidden = true; done.hidden = false; label.textContent = 'Done'; bar.style.width = '100%';
       $$('[data-reassure]', form).forEach((r) => r.classList.add('hidden'));
-      track('booking_submit', { form: form.id, teeth: d.get('teeth'), time: d.get('time'), estimate: d.get('estimate') || undefined });
+      track('booking_submit', { form: form.id, teeth: d.get('teeth'), time: d.get('time'), day: d.get('day') || undefined, estimate: d.get('estimate') || undefined });
       done.focus();
       if (!reduced) gsap.from(done, { autoAlpha: 0, y: 16, duration: 0.6, ease: EASE });
     });
@@ -138,14 +145,73 @@ export function initPage() {
   overlay.addEventListener('click', closeDrawer);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && drawer.getAttribute('aria-hidden') === 'false') closeDrawer(); });
 
+  // ---------- Final section: tap a free consultation day; it goes into the booking card ----------
+  const finalForm = document.getElementById('final-form');
+  const days = nextDays(3);
+  $$<HTMLButtonElement>('[data-day]').forEach((b) => {
+    const d = days[Number(b.dataset.day)];
+    $('[data-day-name]', b).textContent = d.toLocaleDateString('en-GB', { weekday: 'long' });
+    $('[data-day-num]', b).textContent = String(d.getDate());
+    $('[data-day-mon]', b).textContent = d.toLocaleDateString('en-GB', { month: 'long' });
+    b.setAttribute('aria-label', `Prefer ${d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}`);
+    b.addEventListener('click', () => {
+      const on = b.getAttribute('aria-pressed') !== 'true';
+      $$('[data-day]').forEach((o) => o.setAttribute('aria-pressed', String(o === b && on)));
+      if (!finalForm) return;
+      const label = fmtDay(d);
+      $<HTMLInputElement>('[name="day"]', finalForm).value = on ? label : '';
+      $('[data-slot-label]', finalForm).textContent = on ? 'Your preferred day:' : 'Next free consultation:';
+      $('[data-next-slot]', finalForm).textContent = on ? label : slot;
+      if (on) track('booking_day', { day: label });
+      if (on && !reduced) gsap.fromTo(finalForm, { y: 0 }, { y: -6, duration: 0.18, yoyo: true, repeat: 1, ease: 'power2.out' });
+    });
+  });
+
   // ---------- Scan: chips and pins choose a finding; cycles on its own until the visitor picks one ----------
   const chips = $$<HTMLButtonElement>('[data-finding]');
   let scanTimer = 0, scanIndex = 0, scanTouched = false;
+  // The finding card sits beside the active pin. It tries right, left, above and below, and takes the first spot
+  // that stays inside the image and does not cover another pin. A small tail points at the pin.
+  const stage = document.querySelector<HTMLElement>('[data-scan-stage]');
+  const callout = document.querySelector<HTMLElement>('[data-callout]');
+  const tail = callout?.querySelector<HTMLElement>('[data-tail]');
+  const pins = $$<HTMLElement>('[data-pin]');
+  let placed = false;
+  const placeCallout = (i: number) => {
+    if (!stage || !callout || !tail) return;
+    if (window.innerWidth < 640) { callout.style.cssText = ''; return; }
+    const W = stage.offsetWidth, H = stage.offsetHeight, cw = callout.offsetWidth, ch = callout.offsetHeight;
+    const pt = (el: HTMLElement) => ({ x: (Number(el.dataset.x) / 100) * W, y: (Number(el.dataset.y) / 100) * H });
+    const p = pt(pins[i]);
+    const others = pins.filter((_, j) => j !== i).map(pt);
+    const gap = 30, pad = 14, clampY = (y: number) => Math.min(Math.max(y, pad), H - ch - pad), clampX = (x: number) => Math.min(Math.max(x, pad), W - cw - pad);
+    const options = [
+      { side: 'left', x: p.x + gap, y: clampY(p.y - ch / 2) },
+      { side: 'right', x: p.x - gap - cw, y: clampY(p.y - ch / 2) },
+      { side: 'bottom', x: clampX(p.x - cw / 2), y: p.y - gap - ch },
+      { side: 'top', x: clampX(p.x - cw / 2), y: p.y + gap },
+    ];
+    const fits = (o: { x: number; y: number }) => o.x >= pad && o.y >= pad && o.x + cw <= W - pad && o.y + ch <= H - pad;
+    const hits = (o: { x: number; y: number }) => others.filter((q) => q.x > o.x - 24 && q.x < o.x + cw + 24 && q.y > o.y - 24 && q.y < o.y + ch + 24).length;
+    const best = options.filter(fits).sort((a, b) => hits(a) - hits(b))[0] || options[0];
+    // Tail on the card edge facing the pin (side = which edge of the card it sits on)
+    const t = 8;
+    const tx = best.side === 'left' ? -t : best.side === 'right' ? cw - t : Math.min(Math.max(p.x - best.x - t, 18), cw - 34);
+    const ty = best.side === 'bottom' ? ch - t : best.side === 'top' ? -t : Math.min(Math.max(p.y - best.y - t, 18), ch - 34);
+    gsap.set(tail, { left: tx, top: ty });
+    if (reduced || !placed) gsap.set(callout, { x: best.x, y: best.y, autoAlpha: 1 });
+    else gsap.to(callout, { x: best.x, y: best.y, autoAlpha: 1, duration: 0.6, ease: 'power3.out' });
+    placed = true;
+  };
+  window.addEventListener('resize', () => { placed = false; placeCallout(scanIndex); });
+  if (stage && 'ResizeObserver' in window) new ResizeObserver(() => { placed = false; placeCallout(scanIndex); }).observe(stage);
+
   const showFinding = (i: number) => {
     scanIndex = i;
     chips.forEach((b) => b.setAttribute('aria-selected', String(Number(b.dataset.finding) === i)));
     $$('[data-pin]').forEach((p) => (p.dataset.on = String(Number(p.dataset.pin) === i)));
     $$('[data-finding-card]').forEach((c) => (c.dataset.on = String(Number(c.dataset.findingCard) === i)));
+    placeCallout(i);
   };
   const touch = (i: number) => { scanTouched = true; clearInterval(scanTimer); showFinding(i); };
   chips.forEach((b) => b.addEventListener('click', () => touch(Number(b.dataset.finding))));
@@ -184,8 +250,26 @@ export function initPage() {
     update();
   }
 
-  // ---------- FAQ: only one answer open at a time ----------
+  // ---------- FAQ: topic filter, and only one answer open at a time ----------
   const faqQs = $$<HTMLButtonElement>('[data-faq-q]');
+  const setOpen = (q: HTMLButtonElement | null) => faqQs.forEach((o) => {
+    const on = o === q;
+    o.setAttribute('aria-expanded', String(on));
+    document.getElementById(o.getAttribute('aria-controls')!)!.dataset.open = String(on);
+  });
+  $$<HTMLButtonElement>('[data-topic]').forEach((tab) => tab.addEventListener('click', () => {
+    if (tab.getAttribute('aria-selected') === 'true') return;
+    const key = tab.dataset.topic!;
+    $$('[data-topic]').forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+    $('#faq-list').setAttribute('aria-labelledby', tab.id);
+    const items = $$('[data-faq-item]');
+    items.forEach((it) => (it.dataset.hide = String(it.dataset.faqItem !== key)));
+    const shown = items.filter((it) => it.dataset.hide === 'false');
+    setOpen($<HTMLButtonElement>('[data-faq-q]', shown[0]));
+    if (!reduced) gsap.fromTo(shown, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.55, ease: EASE, stagger: 0.07 });
+    track('faq_topic', { topic: key });
+    setTimeout(() => ScrollTrigger.refresh(), 520);
+  }));
   faqQs.forEach((q) => q.addEventListener('click', () => {
     const opening = q.getAttribute('aria-expanded') !== 'true';
     faqQs.forEach((o) => {
@@ -196,12 +280,19 @@ export function initPage() {
     setTimeout(() => ScrollTrigger.refresh(), 520);
   }));
 
+  // ---------- Designer tag: shows once the hero is scrolled past, so it never sits on the hero content ----------
+  const credit = document.querySelector<HTMLElement>('[data-credit]');
+  const heroEl = document.querySelector('[data-hero-type]')?.closest('.screen');
+  if (credit && heroEl) new IntersectionObserver(([e]) => (credit.dataset.on = String(!e.isIntersecting)), { threshold: 0.15 }).observe(heroEl);
+
   // ---------- Sticky mobile CTA ----------
   const sticky = $('[data-sticky]');
   const vis = new Map<Element, boolean>();
   const io = new IntersectionObserver((es) => {
     es.forEach((e) => vis.set(e.target, e.isIntersecting));
-    sticky.classList.toggle('translate-y-[120%]', [...vis.values()].some(Boolean));
+    const hide = [...vis.values()].some(Boolean);
+    sticky.classList.toggle('translate-y-[120%]', hide);
+    document.documentElement.dataset.stickyOn = String(!hide);
   }, { threshold: 0.1 });
   [$('[data-hero-cta]'), $('#book')].forEach((el) => { vis.set(el, el === $('[data-hero-cta]')); io.observe(el); });
 
@@ -242,6 +333,11 @@ export function initPage() {
   $$('[data-parallax]').forEach((el) => {
     gsap.fromTo(el, { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
   });
+
+  // Final section: the photo eases out of a slight zoom and drifts as the panel scrolls in; day tiles pop in
+  const finalImg = document.querySelector('[data-final-img]');
+  if (finalImg) gsap.fromTo(finalImg, { scale: 1.22, yPercent: -4 }, { scale: 1.06, yPercent: 4, ease: 'none', scrollTrigger: { trigger: '[data-final]', start: 'top bottom', end: 'bottom top', scrub: true } });
+  gsap.fromTo('[data-day]', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: EASE, stagger: 0.08, clearProps: 'transform', scrollTrigger: { trigger: '[data-final]', start: 'top 70%' } });
 
   // Intro, then hero entrance
   const heroWords = $$('[data-hero-type] .w > span');
@@ -320,7 +416,7 @@ export function initPage() {
     gsap.to('[data-spine]', { scaleY: 1, ease: 'none', scrollTrigger: { trigger: journey, start: 'top 60%', end: 'bottom 60%', scrub: true } });
     $$('[data-stage]', journey).forEach((st) => {
       const dot = $('[data-dot]', st);
-      ScrollTrigger.create({ trigger: st, start: 'top 60%', end: 'max', onToggle: (s) => { const on = s.isActive; dot.classList.toggle('bg-saffron', on); dot.classList.toggle('bg-cloud', !on); } });
+      ScrollTrigger.create({ trigger: st, start: 'top 60%', end: 'max', onToggle: (s) => { const on = s.isActive; dot.classList.toggle('bg-cobalt', on); dot.classList.toggle('text-white', on); dot.classList.toggle('bg-cloud', !on); } });
       const wrap = $('[data-depth]', st);
       const depth = Number(wrap.dataset.depth);
       const scrub = { trigger: st, start: 'top bottom', end: 'bottom top', scrub: true };

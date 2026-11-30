@@ -15,11 +15,11 @@ const options = [
     <p id={`${id}-title`} class="display text-step-1">{title}</p>
     <p class="shrink-0 pt-1 text-step--1 text-slate-soft" data-step-label>1 of 2</p>
   </div>
-  <p class="mb-4 inline-flex items-center gap-2 rounded-full bg-saffron-wash px-3 py-1 text-[0.85rem]">
+  <p class="mb-4 inline-flex items-center gap-2 rounded-full bg-cobalt-wash px-3 py-1 text-[0.85rem]">
     <span class="relative flex h-2 w-2"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#2f9e6b] opacity-60"></span><span class="relative inline-flex h-2 w-2 rounded-full bg-[#2f9e6b]"></span></span>
-    Next free consultation: <strong class="font-medium" data-next-slot>this week</strong>
+    <span data-slot-label>Next free consultation:</span> <strong class="font-medium" data-next-slot>this week</strong>
   </p>
-  <div class="h-1 rounded-full bg-cloud mb-5 overflow-hidden" aria-hidden="true"><div class="h-full w-1/2 rounded-full bg-saffron transition-[width] duration-500" data-progress></div></div>
+  <div class="h-1 rounded-full bg-cloud mb-5 overflow-hidden" aria-hidden="true"><div class="h-full w-1/2 rounded-full bg-cobalt transition-[width] duration-500" data-progress></div></div>
 
   <fieldset data-step="1">
     <legend class="font-medium mb-3">How many teeth are you looking to replace?</legend>
@@ -38,6 +38,7 @@ const options = [
     <p class="mb-4 text-step--1 text-slate-soft">Replacing: <strong class="font-medium text-slate" data-picked></strong> · <button type="button" class="underline underline-offset-4" data-back>Change</button></p>
     <input type="hidden" name="teeth" />
     <input type="hidden" name="estimate" />
+    <input type="hidden" name="day" />
     <div class="space-y-3.5">
       <div>
         <label class="label" for={`${id}-name`}>Your name</label>
@@ -56,7 +57,7 @@ const options = [
           {['Morning', 'Afternoon', 'Evening'].map((t, i) => (
             <label class="cursor-pointer">
               <input type="radio" name="time" value={t} class="peer sr-only" checked={i === 0} />
-              <span class="block rounded-full py-2.5 text-center text-step--1 font-medium ring-1 ring-line transition-colors peer-checked:bg-slate peer-checked:text-white peer-checked:ring-slate peer-focus-visible:outline-3 peer-focus-visible:outline-saffron">{t}</span>
+              <span class="block rounded-full py-2.5 text-center text-step--1 font-medium ring-1 ring-line transition-colors peer-checked:bg-slate peer-checked:text-white peer-checked:ring-slate peer-focus-visible:outline-3 peer-focus-visible:outline-cobalt">{t}</span>
             </label>
           ))}
         </div>
@@ -68,7 +69,7 @@ const options = [
   <div data-done hidden role="status" tabindex="-1">
     <p class="display text-step-2">Thanks, you're booked in for a call <span data-done-time>soon</span>.</p>
     <ol class="mt-5 space-y-3 text-step--1">
-      <li class="flex gap-3"><span class="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-saffron text-ink text-[0.75rem] font-medium">1</span>A treatment coordinator calls you within one working day.</li>
+      <li class="flex gap-3"><span class="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-cobalt text-white text-[0.75rem] font-medium">1</span>A treatment coordinator calls you within one working day.</li>
       <li class="flex gap-3"><span class="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-cloud text-[0.75rem] font-medium">2</span>You pick a consultation time that suits you.</li>
       <li class="flex gap-3"><span class="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-cloud text-[0.75rem] font-medium">3</span>You come in for your consultation and 3D scan. Nothing to pay.</li>
     </ol>
