@@ -24,6 +24,7 @@ const IMG = {
 const phone = '0113 496 0123';
 const tel = 'tel:+441134960123';
 const words = (s: string) => s.split(' ');
+const TOOTH = `<svg width="14" height="16" viewBox="0 0 24 28" fill="currentColor" aria-hidden="true"><path d="M6.5 1C3 1 1 3.8 1 7.6c0 3 1.2 5 2 8.1.8 3.3 1.1 11.3 3.6 11.3 2.3 0 2.2-6.6 5.4-6.6s3.1 6.6 5.4 6.6c2.5 0 2.8-8 3.6-11.3.8-3.1 2-5.1 2-8.1C23 3.8 21 1 17.5 1c-2.4 0-3.7 1.3-5.5 1.3S8.9 1 6.5 1z"/></svg>`;
 
 const stack = [
   { id: IMG.margaret }, { id: IMG.man }, { id: IMG.woman }, { id: IMG.graham },
@@ -79,7 +80,7 @@ const description = 'Free implant consultation and 3D scan at Northgate Dental S
 <html lang="en-GB">
 <head>
   <meta charset="utf-8" />
-  <script is:inline>document.documentElement.classList.add('js'); if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('rm'); window.dataLayer = window.dataLayer || [];</script>
+  <script is:inline>if (new URLSearchParams(location.search).get('price') === 'b') document.documentElement.classList.add('price-b'); document.documentElement.classList.add('js'); if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('rm'); window.dataLayer = window.dataLayer || [];</script>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{title}</title>
   <meta name="description" content={description} />
@@ -103,7 +104,7 @@ const description = 'Free implant consultation and 3D scan at Northgate Dental S
   <header class="absolute inset-x-0 top-0 z-30">
     <div class="wrap flex items-center justify-between py-5">
       <a href="#top" class="flex items-center gap-2.5" aria-label="Northgate Dental Studio, home">
-        <svg width="34" height="34" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#1e2b33"/><path d="M8 20V8l12 12V8" stroke="#a9bcff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg width="34" height="34" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#131d37"/><path d="M8 20V8l12 12V8" stroke="#a9bcff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span class="display text-[1.2rem] leading-none">Northgate<span class="block font-body font-normal text-[0.7rem] tracking-[0.14em] uppercase text-slate-soft mt-1">Dental Studio</span></span>
       </a>
       <div class="flex items-center gap-2 sm:gap-3">
@@ -126,7 +127,7 @@ const description = 'Free implant consultation and 3D scan at Northgate Dental S
             <span class="w" aria-hidden="true"><span>Eat.</span></span>
             <span class="relative inline-block align-middle w-[0.95em] h-[1.18em] mx-[0.04em] sm:-my-[0.1em]" data-stack aria-hidden="true">
               {stack.map((s, i) => (
-                <img src={img(s.id, 360, 450)} width="360" height="450" alt="" decoding="async" fetchpriority={i === 0 ? 'high' : 'auto'} class="absolute inset-0 h-full w-full rounded-[0.12em] object-cover shadow-[0_20px_50px_-20px_rgba(18,27,34,0.5)] ring-4 ring-white" style={`z-index:${stack.length - i}; transform: rotate(${[-4, 5, -8, 9][i]}deg)`} data-card />
+                <img src={img(s.id, 360, 450)} width="360" height="450" alt="" decoding="async" fetchpriority={i === 0 ? 'high' : 'auto'} class="absolute inset-0 h-full w-full rounded-[0.12em] object-cover shadow-[0_20px_50px_-20px_rgba(11,18,36,0.5)] ring-4 ring-white" style={`z-index:${stack.length - i}; transform: rotate(${[-4, 5, -8, 9][i]}deg)`} data-card />
               ))}
             </span>
             <span class="w" aria-hidden="true"><span>Laugh.</span></span>
@@ -147,7 +148,7 @@ const description = 'Free implant consultation and 3D scan at Northgate Dental S
           </div>
           <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {quick.map((q) => (
-              <button type="button" class="group flex min-h-14 items-center justify-between gap-2 rounded-2xl bg-white px-4 py-3 text-left text-step--1 font-medium shadow-[0_1px_0_rgba(18,27,34,0.06)] transition-[transform,background-color,color] duration-200 hover:-translate-y-0.5 hover:bg-slate hover:text-white" data-quick={q}>
+              <button type="button" class="group flex min-h-14 items-center justify-between gap-2 rounded-2xl bg-white px-4 py-3 text-left text-step--1 font-medium shadow-[0_1px_0_rgba(11,18,36,0.06)] transition-[transform,background-color,color] duration-200 hover:-translate-y-0.5 hover:bg-slate hover:text-white" data-quick={q}>
                 {q}<span class="opacity-40 transition-opacity group-hover:opacity-100" set:html={arrow} />
               </button>
             ))}
@@ -225,7 +226,7 @@ const description = 'Free implant consultation and 3D scan at Northgate Dental S
             </div>
             <div class="flex flex-wrap items-end justify-between gap-4">
               <p class="display text-[clamp(3.5rem,8vw,6rem)] leading-none text-cobalt-soft">£<span data-countdown>0</span></p>
-              <button type="button" class="btn-primary" data-open-booking data-source="included">Claim my free visit <span class="arrow" set:html={arrow} /></button>
+              <button type="button" class="btn-primary btn-light" data-open-booking data-source="included">Claim my free visit <span class="arrow" set:html={arrow} /></button>
             </div>
           </article>
         </div>
@@ -264,7 +265,7 @@ const description = 'Free implant consultation and 3D scan at Northgate Dental S
         </figure>
         <div class="mt-5 flex flex-wrap gap-2" role="tablist" aria-label="Scan findings">
           {findings.map((f, i) => (
-            <button type="button" role="tab" class="inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-step--1 font-medium bg-white/10 transition-colors hover:bg-white/20 aria-selected:bg-cobalt aria-selected:text-white" data-finding={i} aria-selected={i === 0 ? 'true' : 'false'}>
+            <button type="button" role="tab" class="inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-step--1 font-medium bg-white/10 transition-colors hover:bg-white/20 aria-selected:bg-white aria-selected:text-ink" data-finding={i} aria-selected={i === 0 ? 'true' : 'false'}>
               <span class="grid h-5 w-5 place-items-center rounded-full bg-white/20 text-[0.7rem]">{i + 1}</span>{f.k}
             </button>
           ))}
@@ -291,7 +292,7 @@ const description = 'Free implant consultation and 3D scan at Northgate Dental S
                 <div class="overflow-hidden rounded-[1.5rem]" data-anim="clip">
                   <img src={img(s.image, 900, 1000)} srcset={set(s.image, [480, 720, 900], 1.11)} sizes="(min-width: 1024px) 40vw, calc(100vw - 88px)" width="900" height="1000" loading="lazy" decoding="async" alt={s.alt} class="w-full aspect-[4/3] lg:aspect-[5/4] object-cover scale-[1.25]" data-parallax-img />
                 </div>
-                <p class={`absolute -bottom-4 ${i % 2 ? 'right-4' : 'left-4'} inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-step--1 font-medium shadow-[0_14px_30px_-12px_rgba(18,27,34,0.35)]`} data-float><span class="text-cobalt" set:html={check} />{s.chip}</p>
+                <p class={`absolute -bottom-4 ${i % 2 ? 'right-4' : 'left-4'} inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-step--1 font-medium shadow-[0_14px_30px_-12px_rgba(11,18,36,0.35)]`} data-float><span class="text-cobalt" set:html={check} />{s.chip}</p>
               </div>
             </li>
           ))}
@@ -299,48 +300,107 @@ const description = 'Free implant consultation and 3D scan at Northgate Dental S
       </div>
     </section>
 
-    <!-- 6. PRICE ESTIMATOR. One card: choices on the left, a dark result panel with the button on the right (Dribbble "Estimate your cost").
-         The button carries the estimate into the booking card. -->
-    <section class="screen py-12 lg:py-14 bg-cloud" aria-labelledby="price-title">
-      <div class="wrap w-full" data-calc>
+    <!-- 6. PRICE. Two layouts, same maths. A (default): choices on the left with each plan's monthly price shown,
+         a midnight result card with a per-day figure on the right (Dribbble "Estimate your cost", refined).
+         B (?price=b): a bar for every payment term, so the trade-off between term and monthly cost is visible at a glance
+         (Asaad Mahmood "Cinder" estimator and Anna Kavierina "Customize your plan" on Dribbble). Both carry the estimate into the booking card. -->
+    <section class="screen py-12 lg:py-14 bg-cloud" aria-labelledby="price-title" data-calc="a">
+      <div class="wrap w-full">
         <div class="text-center">
           <h2 id="price-title" class="text-step-4 lg:text-step-5" data-anim="words">See what your new teeth would cost.</h2>
-          <p class="mx-auto mt-4 max-w-[52ch] text-slate-soft" data-anim="rise">From £2,250 per implant, including the crown. Bone grafting, if you need it, is shown on your written plan before you agree to anything.</p>
+          <p class="mx-auto mt-4 max-w-[52ch] text-slate-soft" data-anim="rise" data-short-hide>From £2,250 per implant, including the crown. Bone grafting, if you need it, is shown on your written plan before you agree to anything.</p>
         </div>
-        <div class="mx-auto mt-8 grid max-w-5xl overflow-hidden rounded-[1.75rem] bg-white shadow-[0_30px_80px_-50px_rgba(18,27,34,0.4)] lg:grid-cols-[1.15fr_1fr]" data-anim="rise">
-          <div class="p-6 sm:p-9">
-            <p class="font-medium" id="teeth-label">How many teeth?</p>
+        <div class="mx-auto mt-8 grid max-w-5xl gap-3 lg:grid-cols-[1.12fr_1fr]" data-anim="rise">
+          <div class="rounded-[1.75rem] bg-white p-5 sm:p-8">
+            <div class="flex items-baseline justify-between gap-4"><p class="font-medium" id="teeth-label">How many teeth?</p><p class="text-step--1 text-slate-soft">£2,250 each</p></div>
             <div class="mt-3 grid grid-cols-4 gap-2" role="radiogroup" aria-labelledby="teeth-label">
               {[1, 2, 3, 4].map((n) => (
-                <button type="button" role="radio" aria-checked={n === 1 ? 'true' : 'false'} data-n={n} class="flex aspect-square max-h-24 flex-col items-center justify-center rounded-2xl bg-cloud transition-colors hover:bg-[#e8ecef] aria-checked:bg-slate aria-checked:text-white">
-                  <span class="display text-step-3">{n}</span><span class="text-[0.75rem] opacity-70">{n === 1 ? 'tooth' : 'teeth'}</span>
+                <button type="button" role="radio" aria-checked={n === 1 ? 'true' : 'false'} data-n={n} class="group flex flex-col items-center justify-center gap-1.5 rounded-2xl bg-cloud py-3.5 transition-colors duration-300 hover:bg-[#e7ebf3] aria-checked:bg-slate aria-checked:text-white">
+                  <span class="flex gap-0.5 text-mist transition-colors group-aria-checked:text-cobalt-soft">{Array.from({ length: n }).map(() => <Fragment set:html={TOOTH} />)}</span>
+                  <span class="display text-step-2 leading-none">{n}</span>
+                  <span class="text-[0.75rem] opacity-70">{n === 1 ? 'tooth' : 'teeth'}</span>
                 </button>
               ))}
             </div>
-            <p class="mt-7 font-medium" id="plan-label">How would you like to pay?</p>
-            <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup" aria-labelledby="plan-label">
-              {[['12', '12 months', '0% APR'], ['36', '36 months', '9.9% APR'], ['60', '60 months', '9.9% APR'], ['0', 'In full', 'No finance']].map(([v, l, s], i) => (
-                <button type="button" role="radio" aria-checked={i === 0 ? 'true' : 'false'} data-plan={v} class="rounded-2xl bg-cloud px-3 py-3 text-left transition-colors hover:bg-[#e8ecef] aria-checked:bg-cobalt-wash aria-checked:ring-2 aria-checked:ring-cobalt">
-                  <span class="block text-step--1 font-medium">{l}</span><span class="block text-[0.75rem] text-slate-soft">{s}</span>
+            <p class="mt-6 font-medium" id="plan-label">How would you like to pay?</p>
+            <div class="mt-3 grid gap-2" role="radiogroup" aria-labelledby="plan-label">
+              {[['12', '12 months', '0% APR'], ['36', '36 months', '9.9% APR'], ['60', '60 months', '9.9% APR'], ['0', 'Pay in full', 'No finance']].map(([v, l, t], i) => (
+                <button type="button" role="radio" aria-checked={i === 0 ? 'true' : 'false'} data-plan={v} class="group flex items-center gap-3 rounded-2xl bg-cloud px-4 py-3 text-left transition-[background-color,box-shadow] duration-300 hover:bg-[#e7ebf3] aria-checked:bg-cobalt-wash aria-checked:shadow-[inset_0_0_0_2px_var(--color-cobalt)]">
+                  <span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-white shadow-[inset_0_0_0_2px_var(--color-mist)] transition-shadow group-aria-checked:shadow-[inset_0_0_0_6px_var(--color-cobalt)]"></span>
+                  <span class="flex-1 leading-tight"><span class="block font-medium sm:inline">{l}</span><span class="text-step--1 text-slate-soft whitespace-nowrap"><span class="hidden sm:inline"> · </span>{t}</span></span>
+                  <span class="display text-step-0 tabular-nums" data-plan-price={v}>£187.50/mo</span>
                 </button>
               ))}
             </div>
-            <p class="mt-6 text-[0.78rem] leading-relaxed text-slate-soft">Guide prices for single implants; your exact price is confirmed in your written plan. Representative example: borrowing £2,250 over 36 months at 9.9% APR representative (fixed) gives 36 monthly payments of <span data-rep>£72.05</span>. Credit is subject to status and provided by a third-party lender authorised by the Financial Conduct Authority.</p>
           </div>
-          <div class="flex flex-col justify-between gap-8 bg-slate p-6 text-white sm:p-9">
+          <div class="relative isolate flex flex-col justify-between gap-7 overflow-hidden rounded-[1.75rem] bg-slate p-6 text-white sm:p-8">
+            <div class="price-glow pointer-events-none absolute inset-0 -z-10" aria-hidden="true"></div>
             <div>
               <p class="text-mist" data-headline-label>Your monthly payment</p>
-              <p class="display text-[clamp(3.4rem,7vw,5.5rem)] leading-none mt-2" aria-live="polite"><span data-headline>£187.50</span><span class="text-step-1 text-mist" data-per>/mo</span></p>
-              <dl class="mt-7 space-y-2.5 text-step--1">
-                <div class="flex justify-between gap-4"><dt class="text-mist">Treatment</dt><dd data-sum-teeth>1 implant with crown</dd></div>
-                <div class="flex justify-between gap-4"><dt class="text-mist">Total</dt><dd data-sum-total>£2,250</dd></div>
-                <div class="flex justify-between gap-4"><dt class="text-mist">Plan</dt><dd data-sum-plan>12 months at 0% APR</dd></div>
-                <div class="flex justify-between gap-4"><dt class="text-mist">Consultation and 3D scan</dt><dd class="text-cobalt-soft">Free</dd></div>
+              <p class="display mt-2 text-[clamp(3.4rem,7vw,5.6rem)] leading-none tabular-nums" aria-live="polite"><span data-headline>£187.50</span><span class="text-step-1 text-mist" data-per>/mo</span></p>
+              <p class="mt-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-step--1" data-perday-wrap>That is about <strong class="font-medium text-cobalt-soft" data-perday>£6.16</strong> a day</p>
+              <dl class="mt-7 grid grid-cols-2 gap-x-5 gap-y-4 text-step--1">
+                <div><dt class="text-mist">Treatment</dt><dd class="mt-0.5 font-medium" data-sum-teeth>1 implant with crown</dd></div>
+                <div><dt class="text-mist">Total</dt><dd class="mt-0.5 font-medium" data-sum-total>£2,250</dd></div>
+                <div><dt class="text-mist">Plan</dt><dd class="mt-0.5 font-medium" data-sum-plan>12 months at 0% APR</dd></div>
+                <div><dt class="text-mist">Consultation and 3D scan</dt><dd class="mt-0.5 font-medium text-cobalt-soft">Free</dd></div>
               </dl>
             </div>
-            <button type="button" class="btn-primary w-full" data-open-booking data-source="estimator" data-with-estimate>Book with this estimate <span class="arrow" set:html={arrow} /></button>
+            <button type="button" class="btn-primary btn-light w-full" data-open-booking data-source="estimator" data-with-estimate>Book with this estimate <span class="arrow" set:html={arrow} /></button>
           </div>
         </div>
+        <p class="mx-auto mt-5 max-w-4xl text-center text-[0.78rem] leading-relaxed text-slate-soft">Guide prices; your exact price is confirmed in your written plan. Representative example: borrowing £2,250 over 36 months at 9.9% APR representative (fixed) gives 36 monthly payments of <span data-rep>£72.05</span>. Credit is subject to status and provided by a third-party lender authorised by the Financial Conduct Authority.</p>
+      </div>
+    </section>
+
+    <section class="screen py-12 lg:py-14 bg-cloud" aria-labelledby="price-title-b" data-calc="b">
+      <div class="wrap w-full">
+        <div class="text-center">
+          <h2 id="price-title-b" class="text-step-4 lg:text-step-5" data-anim="words">See what your new teeth would cost.</h2>
+          <p class="mx-auto mt-4 max-w-[52ch] text-slate-soft" data-anim="rise" data-short-hide>Pick how many teeth, then slide to choose how long to spread it. Every bar is a real monthly price.</p>
+        </div>
+        <div class="calc-card mx-auto mt-6 max-w-5xl rounded-[2rem] bg-white p-5 shadow-[0_30px_80px_-50px_rgba(11,18,36,0.35)] sm:p-7" data-anim="rise">
+          <div class="grid items-end gap-6 md:grid-cols-[auto_1fr_auto]">
+            <div>
+              <p class="text-step--1 text-slate-soft">Teeth to replace</p>
+              <div class="mt-2 flex items-center gap-2">
+                <button type="button" class="grid h-12 w-12 place-items-center rounded-full bg-cloud text-step-1 transition-colors hover:bg-[#e7ebf3] disabled:opacity-40" data-teeth-step="-1" aria-label="One fewer tooth">−</button>
+                <p class="w-20 text-center"><span class="display block text-step-4 leading-none tabular-nums" data-teeth-num aria-live="polite">1</span><span class="text-[0.75rem] text-slate-soft" data-teeth-word>tooth</span></p>
+                <button type="button" class="grid h-12 w-12 place-items-center rounded-full bg-cloud text-step-1 transition-colors hover:bg-[#e7ebf3] disabled:opacity-40" data-teeth-step="1" aria-label="One more tooth">+</button>
+              </div>
+            </div>
+            <div class="md:text-center">
+              <p class="text-step--1 text-slate-soft" data-headline-label>Your monthly payment</p>
+              <p class="display mt-1 text-[clamp(3rem,5.6vw,4.6rem)] leading-none tabular-nums text-slate" aria-live="polite"><span data-headline>£187.50</span><span class="text-step-1 text-slate-soft" data-per>/mo</span></p>
+              <p class="mt-2 text-step--1 text-slate-soft" data-sub>12 months at 0% APR · £2,250 in total</p>
+            </div>
+            <div class="flex flex-col items-start gap-2 md:items-end">
+              <p class="rounded-full bg-cobalt-wash px-3.5 py-1.5 text-step--1 text-cobalt" data-perday-wrap>About <strong class="font-medium" data-perday>£6.16</strong> a day</p>
+              <button type="button" class="rounded-full bg-cloud px-3.5 py-1.5 text-step--1 font-medium transition-colors hover:bg-[#e7ebf3] aria-pressed:bg-slate aria-pressed:text-white" aria-pressed="false" data-full>Pay in full instead</button>
+            </div>
+          </div>
+
+          <div class="mt-5 rounded-[1.5rem] bg-cloud px-4 pt-4 pb-3 sm:px-6" data-chart>
+            <div class="grid h-[min(10rem,17svh)] grid-cols-5 items-end gap-2 sm:gap-4" role="radiogroup" aria-label="Payment term">
+              {[12, 24, 36, 48, 60].map((t, i) => (
+                <button type="button" role="radio" aria-checked={i === 0 ? 'true' : 'false'} data-term={t} class="group relative flex h-full flex-col justify-end" aria-label={`${t} months`}>
+                  <span class="mb-1.5 text-center text-[0.8rem] font-medium tabular-nums text-slate-soft transition-colors group-aria-checked:text-cobalt" data-bar-val>£0</span>
+                  <span class="block w-full rounded-t-xl rounded-b-md bg-cobalt/20 group-hover:bg-cobalt/35 group-aria-checked:bg-cobalt" style="height:40%" data-bar></span>
+                </button>
+              ))}
+            </div>
+            <input type="range" min="0" max="4" step="1" value="0" class="term-range mt-2" aria-label="Payment term" data-term-range />
+            <div class="grid grid-cols-5 gap-2 text-center text-step--1 sm:gap-4">
+              {[12, 24, 36, 48, 60].map((t) => (<p><span class="font-medium">{t} mo</span><span class="block text-[0.72rem] text-slate-soft">{t === 12 ? '0% APR' : '9.9% APR'}</span></p>))}
+            </div>
+          </div>
+
+          <div class="mt-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <p class="text-step--1 text-slate-soft"><span class="font-medium text-slate" data-sum-teeth>1 implant with crown</span> · Consultation and 3D scan <span class="font-medium text-cobalt">free</span></p>
+            <button type="button" class="btn-primary" data-open-booking data-source="estimator-b" data-with-estimate>Book with this estimate <span class="arrow" set:html={arrow} /></button>
+          </div>
+        </div>
+        <p class="mx-auto mt-5 max-w-4xl text-center text-[0.78rem] leading-relaxed text-slate-soft">Guide prices; your exact price is confirmed in your written plan. Representative example: borrowing £2,250 over 36 months at 9.9% APR representative (fixed) gives 36 monthly payments of <span data-rep>£72.05</span>. Credit is subject to status and provided by a third-party lender authorised by the Financial Conduct Authority.</p>
       </div>
     </section>
 
@@ -395,7 +455,7 @@ const description = 'Free implant consultation and 3D scan at Northgate Dental S
                 <div><dt class="text-mist">Implants placed</dt><dd class="mt-1 font-medium">1,200+</dd></div>
                 <div><dt class="text-mist">Registered</dt><dd class="mt-1 font-medium">General Dental Council</dd></div>
               </dl>
-              <button type="button" class="btn-primary mt-7" data-open-booking data-source="dentist">Book with Dr Reyes <span class="arrow" set:html={arrow} /></button>
+              <button type="button" class="btn-primary btn-light mt-7" data-open-booking data-source="dentist">Book with Dr Reyes <span class="arrow" set:html={arrow} /></button>
             </div>
           </div>
           <div class="overflow-hidden min-h-[22rem]">
@@ -416,7 +476,7 @@ const description = 'Free implant consultation and 3D scan at Northgate Dental S
             {topics.map((t, i) => (
               <button type="button" role="tab" id={`topic-${t.key}`} aria-controls="faq-list" aria-selected={i === 0 ? 'true' : 'false'} data-topic={t.key}
                 class="group flex shrink-0 items-center gap-3 rounded-2xl bg-white/70 px-3.5 py-2.5 text-left transition-colors duration-300 hover:bg-white aria-selected:bg-slate aria-selected:text-white lg:px-4 lg:py-3.5">
-                <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-cloud text-slate transition-colors duration-300 group-aria-selected:bg-cobalt group-aria-selected:text-white"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={t.icon} /></span>
+                <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-cloud text-slate transition-colors duration-300 group-aria-selected:bg-cobalt-soft group-aria-selected:text-ink"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={t.icon} /></span>
                 <span class="font-medium whitespace-nowrap lg:flex-1">{t.label}</span>
                 <span class="hidden text-step--1 opacity-60 lg:inline">{faqs.filter((f) => f.t === t.key).length} questions</span>
               </button>
@@ -439,7 +499,7 @@ const description = 'Free implant consultation and 3D scan at Northgate Dental S
             const n = faqs.filter((x, j) => x.t === f.t && j <= i).length;
             const first = n === 1 && f.t === 'cost';
             return (
-            <div class="rounded-[1.25rem] bg-white transition-shadow duration-300 data-[hide=true]:hidden has-[[aria-expanded=true]]:shadow-[0_24px_60px_-34px_rgba(18,27,34,0.4)]" data-faq-item={f.t} data-hide={f.t === 'cost' ? 'false' : 'true'}>
+            <div class="rounded-[1.25rem] bg-white transition-shadow duration-300 data-[hide=true]:hidden has-[[aria-expanded=true]]:shadow-[0_24px_60px_-34px_rgba(11,18,36,0.4)]" data-faq-item={f.t} data-hide={f.t === 'cost' ? 'false' : 'true'}>
               <h3>
                 <button type="button" class="group flex w-full items-center gap-4 px-5 py-4 sm:px-6 sm:py-5 text-left" aria-expanded={first ? 'true' : 'false'} aria-controls={`faq-${i}`} id={`faq-q-${i}`} data-faq-q>
                   <span class="display w-7 shrink-0 text-step-0 text-slate-soft transition-colors group-aria-expanded:text-cobalt">0{n}</span>
@@ -462,7 +522,7 @@ const description = 'Free implant consultation and 3D scan at Northgate Dental S
       <div class="wrap w-full">
         <div class="relative isolate overflow-hidden rounded-[2rem] bg-slate" data-final>
           <img src={img(IMG.couple, 1600, 1000)} srcset={set(IMG.couple, [700, 1100, 1600], 0.625)} sizes="(min-width: 1280px) 75rem, calc(100vw - 40px)" width="1600" height="1000" loading="lazy" decoding="async" alt="" class="absolute inset-0 -z-10 h-full w-full scale-110 object-cover" data-final-img />
-          <div class="absolute inset-0 -z-10 bg-ink/75 lg:bg-transparent lg:bg-[linear-gradient(90deg,rgba(18,27,34,0.94)_0%,rgba(18,27,34,0.82)_45%,rgba(18,27,34,0.35)_100%)]" aria-hidden="true"></div>
+          <div class="absolute inset-0 -z-10 bg-ink/75 lg:bg-transparent lg:bg-[linear-gradient(90deg,rgba(11,18,36,0.94)_0%,rgba(11,18,36,0.82)_45%,rgba(11,18,36,0.35)_100%)]" aria-hidden="true"></div>
           <div class="grid gap-8 p-5 sm:p-10 lg:grid-cols-12 lg:items-center lg:gap-10 lg:p-12 text-white">
             <div class="lg:col-span-6">
               <h2 id="final-title" class="text-step-5 lg:text-[clamp(3rem,4.6vw,4.6rem)] lg:leading-[0.96]" data-anim="words">Find out what your new smile will cost.</h2>
@@ -471,9 +531,9 @@ const description = 'Free implant consultation and 3D scan at Northgate Dental S
                 <p class="text-step--1 text-mist">Free consultations coming up. Pick the day that suits you.</p>
                 <div class="mt-3 grid max-w-[27rem] grid-cols-3 gap-2" role="group" aria-label="Preferred consultation day">
                   {[0, 1, 2].map((i) => (
-                    <button type="button" class="rounded-2xl bg-white/10 px-3.5 py-3 text-left backdrop-blur transition-[background-color,color,transform] duration-300 hover:-translate-y-0.5 hover:bg-white/20 aria-pressed:bg-cobalt aria-pressed:text-white" data-day={i} aria-pressed="false">
+                    <button type="button" class="group rounded-2xl bg-white/10 px-3.5 py-3 text-left backdrop-blur transition-[background-color,color,transform] duration-300 hover:-translate-y-0.5 hover:bg-white/20 aria-pressed:bg-white aria-pressed:text-ink" data-day={i} aria-pressed="false">
                       <span class="block text-step--1 opacity-80" data-day-name>Day</span>
-                      <span class="display block text-step-4 leading-none mt-1" data-day-num>{i + 1}</span>
+                      <span class="display block text-step-4 leading-none mt-1 group-aria-pressed:text-cobalt" data-day-num>{i + 1}</span>
                       <span class="block text-[0.8rem] opacity-80 mt-1" data-day-mon>45 min</span>
                     </button>
                   ))}
@@ -534,8 +594,8 @@ const description = 'Free implant consultation and 3D scan at Northgate Dental S
 
   <!-- Mobile sticky CTA: shown once the hero chips scroll away, hidden at the final booking section -->
   <div class="fixed inset-x-0 bottom-0 z-20 p-3 lg:hidden translate-y-[120%] transition-transform duration-500" data-sticky>
-    <div class="flex gap-2 rounded-full bg-slate p-1.5 shadow-[0_12px_30px_-10px_rgba(18,27,34,0.6)]">
-      <button type="button" class="btn-primary flex-1 !min-h-12" data-open-booking data-source="sticky">Book free consultation</button>
+    <div class="flex gap-2 rounded-full bg-slate p-1.5 shadow-[0_12px_30px_-10px_rgba(11,18,36,0.6)]">
+      <button type="button" class="btn-primary btn-light flex-1 !min-h-12" data-open-booking data-source="sticky">Book free consultation</button>
       <a href={tel} aria-label={`Call ${phone}`} class="grid w-12 shrink-0 place-items-center rounded-full text-white ring-1 ring-line-dark" data-call="sticky">
         <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
       </a>

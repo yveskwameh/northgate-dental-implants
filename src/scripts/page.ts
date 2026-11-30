@@ -217,38 +217,68 @@ export function initPage() {
   chips.forEach((b) => b.addEventListener('click', () => touch(Number(b.dataset.finding))));
   $$<HTMLButtonElement>('[data-pin]').forEach((b) => b.addEventListener('click', () => touch(Number(b.dataset.pin))));
 
-  // ---------- Price estimator ----------
-  const calc = document.querySelector<HTMLElement>('[data-calc]');
-  if (calc) {
-    let teeth = 1, plan = 12, shown = 187.5;
-    const headline = $('[data-headline]', calc);
+  // ---------- Price: one engine for both layouts (A is default, B shows with ?price=b) ----------
+  const payment = (teeth: number, plan: number) =>
+    plan === 0 ? teeth * PRICE : Math.round(monthly(teeth * PRICE, plan === 12 ? 0 : APR, plan) * 100) / 100;
+  const implants = (n: number) => `${n} ${n === 1 ? 'implant' : 'implants'}`;
+  $$<HTMLElement>('[data-calc]').forEach((calc) => {
+    const q = <T extends Element = HTMLElement>(sel: string) => calc.querySelector<T>(sel);
+    const qa = <T extends Element = HTMLElement>(sel: string) => [...calc.querySelectorAll<T>(sel)];
+    const terms = [12, 24, 36, 48, 60];
+    let teeth = 1, plan = 12, shown = payment(1, 12), lastMonthly = 12;
+    const headline = q('[data-headline]')!;
+    const set = (sel: string, text: string) => { const el = q(sel); if (el) el.textContent = text; };
     const update = () => {
-      const total = teeth * PRICE;
       const full = plan === 0;
-      const value = full ? total : Math.round(monthly(total, plan === 12 ? 0 : APR, plan) * 100) / 100;
+      const value = payment(teeth, plan);
+      const total = full ? value : Math.round(value * plan * 100) / 100;
       const dp = full ? 0 : 2;
       if (reduced) headline.textContent = gbp(value, dp);
       else { const o = { v: shown }; gsap.to(o, { v: value, duration: 0.6, ease: 'power3.out', onUpdate: () => (headline.textContent = gbp(o.v, dp)) }); }
       shown = value;
-      $('[data-per]', calc).textContent = full ? '' : '/mo';
-      $('[data-headline-label]', calc).textContent = full ? 'Your total' : 'Your monthly payment';
-      $('[data-sum-teeth]', calc).textContent = `${teeth} ${teeth === 1 ? 'implant' : 'implants'} with ${teeth === 1 ? 'crown' : 'crowns'}`;
-      const payable = full ? total : value * plan;
-      $('[data-sum-total]', calc).textContent = gbp(payable, plan === 12 || full ? 0 : 2);
-      $('[data-sum-plan]', calc).textContent = full ? 'Paid in full' : plan === 12 ? '12 months at 0% APR' : `${plan} months at 9.9% APR`;
-      estimateText = full ? `${teeth} ${teeth === 1 ? 'implant' : 'implants'}, ${gbp(total)} paid in full` : `${teeth} ${teeth === 1 ? 'implant' : 'implants'}, ${gbp(value, 2)} a month over ${plan} months`;
+      set('[data-per]', full ? '' : '/mo');
+      set('[data-headline-label]', full ? 'Your total' : 'Your monthly payment');
+      set('[data-sum-teeth]', `${implants(teeth)} with ${teeth === 1 ? 'crown' : 'crowns'}`);
+      set('[data-sum-total]', gbp(total, plan === 12 || full ? 0 : 2));
+      const planText = full ? 'Paid in full' : plan === 12 ? '12 months at 0% APR' : `${plan} months at 9.9% APR`;
+      set('[data-sum-plan]', planText);
+      set('[data-sub]', full ? `${implants(teeth)}, paid in full` : `${planText} · ${gbp(total, plan === 12 ? 0 : 2)} in total`);
+      const perDay = q('[data-perday-wrap]');
+      if (perDay) { perDay.style.visibility = full ? 'hidden' : ''; set('[data-perday]', gbp((value * 12) / 365, 2)); }
+      // A: live monthly price on every plan row
+      qa('[data-plan-price]').forEach((el) => { const p = Number(el.dataset.planPrice); el.textContent = p === 0 ? gbp(teeth * PRICE) : `${gbp(payment(teeth, p), 2)}/mo`; });
+      // B: bar heights follow each term's monthly price; the stepper and range follow the state
+      const max = payment(teeth, 12);
+      qa('[data-term]').forEach((b) => {
+        const t = Number(b.dataset.term), v = payment(teeth, t);
+        $('[data-bar]', b).style.height = `${Math.max(14, (v / max) * 100) - 12}%`;
+        $('[data-bar-val]', b).textContent = gbp(Math.round(v), 0);
+        b.setAttribute('aria-checked', String(!full && t === plan));
+      });
+      const chart = q('[data-chart]'); if (chart) chart.style.opacity = full ? '0.45' : '';
+      const range = q<HTMLInputElement>('[data-term-range]'); if (range && !full) range.value = String(terms.indexOf(plan));
+      set('[data-teeth-num]', String(teeth)); set('[data-teeth-word]', teeth === 1 ? 'tooth' : 'teeth');
+      qa<HTMLButtonElement>('[data-teeth-step]').forEach((b) => (b.disabled = (b.dataset.teethStep === '-1' && teeth === 1) || (b.dataset.teethStep === '1' && teeth === 4)));
+      q('[data-full]')?.setAttribute('aria-pressed', String(full));
+      if (calc.offsetParent !== null) estimateText = full ? `${implants(teeth)}, ${gbp(value)} paid in full` : `${implants(teeth)}, ${gbp(value, 2)} a month over ${plan} months`;
     };
-    $('[data-rep]', calc).textContent = gbp(Math.round(monthly(PRICE, APR, 36) * 100) / 100, 2);
-    $$<HTMLButtonElement>('[data-n]', calc).forEach((b) => b.addEventListener('click', () => {
-      $$('[data-n]', calc).forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+    set('[data-rep]', gbp(payment(1, 36), 2));
+    // A controls
+    qa<HTMLButtonElement>('[data-n]').forEach((b) => b.addEventListener('click', () => {
+      qa('[data-n]').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
       teeth = Number(b.dataset.n); update();
     }));
-    $$<HTMLButtonElement>('[data-plan]', calc).forEach((b) => b.addEventListener('click', () => {
-      $$('[data-plan]', calc).forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+    qa<HTMLButtonElement>('[data-plan]').forEach((b) => b.addEventListener('click', () => {
+      qa('[data-plan]').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
       plan = Number(b.dataset.plan); update();
     }));
+    // B controls
+    qa<HTMLButtonElement>('[data-teeth-step]').forEach((b) => b.addEventListener('click', () => { teeth = Math.min(4, Math.max(1, teeth + Number(b.dataset.teethStep))); update(); }));
+    qa<HTMLButtonElement>('[data-term]').forEach((b) => b.addEventListener('click', () => { plan = lastMonthly = Number(b.dataset.term); update(); }));
+    q<HTMLInputElement>('[data-term-range]')?.addEventListener('input', (e) => { plan = lastMonthly = terms[Number((e.target as HTMLInputElement).value)]; update(); });
+    q('[data-full]')?.addEventListener('click', () => { plan = plan === 0 ? lastMonthly : 0; update(); });
     update();
-  }
+  });
 
   // ---------- FAQ: topic filter, and only one answer open at a time ----------
   const faqQs = $$<HTMLButtonElement>('[data-faq-q]');

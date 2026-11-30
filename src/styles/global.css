@@ -13,21 +13,21 @@
   unicode-range: U+0030-0039;
 }
 
-/* v3: pure white base (clean, clinical, like white teeth). Slate for type and a few dark panels, cobalt for actions (confident, trustworthy, clearly clickable); a soft cobalt for accents on dark panels. */
+/* v3: pure white base (clean, clinical, like white teeth). Midnight navy (token name kept as slate) for type and dark panels, so they sit in the same family as the cobalt; cobalt for actions (confident, trustworthy, clearly clickable); a soft cobalt for accents on dark panels. */
 @theme {
-  --color-ink: #121b22;
-  --color-slate: #1e2b33;
-  --color-slate-2: #26353e;
-  --color-slate-soft: #4a5963;
-  --color-mist: #b9c4ca;
-  --color-cloud: #f3f5f7;
+  --color-ink: #0b1224;
+  --color-slate: #131d37;
+  --color-slate-2: #1c2846;
+  --color-slate-soft: #4a5571;
+  --color-mist: #b5bfd6;
+  --color-cloud: #f3f5f9;
   --color-white: #ffffff;
   --color-cobalt: #2f5bea;
   --color-cobalt-deep: #2148c9;
   --color-cobalt-soft: #a9bcff;
   --color-cobalt-wash: #eaf0ff;
-  --color-line: #e3e7ea;
-  --color-line-dark: #34454f;
+  --color-line: #e2e6ee;
+  --color-line-dark: #2b3858;
 
   --font-display: 'Northgate Digits', 'Familjen Grotesk Variable', 'Arial Narrow', sans-serif;
   --font-body: 'Northgate Digits', 'Atkinson Hyperlegible Next', 'Verdana', sans-serif;
@@ -83,6 +83,14 @@ html.lenis, html.lenis body { height: auto; }
   .btn-primary .arrow { display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 999px; background: #fff; color: var(--color-cobalt); transition: transform 450ms cubic-bezier(.7,0,.2,1), background-color 300ms; }
   .btn-primary:hover .arrow { transform: rotate(-45deg); background: var(--color-cobalt-soft); color: var(--color-ink); }
 
+  /* On dark panels the primary button turns white with a cobalt arrow, so it stands out the way the old yellow did */
+  .btn-primary.btn-light { background: #fff; color: var(--color-ink); }
+  .btn-primary.btn-light::before { background: var(--color-cobalt-soft); }
+  .btn-primary.btn-light:hover { color: var(--color-ink); }
+  .btn-primary.btn-light .arrow { background: var(--color-cobalt); color: #fff; }
+  .btn-primary.btn-light:hover .arrow { background: var(--color-ink); color: #fff; }
+  .bg-slate .stars, .bg-ink .stars { color: var(--color-cobalt-soft); }
+
   .btn-ghost { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 3.5rem; padding: 0 1.4rem; border-radius: 999px; box-shadow: inset 0 0 0 1.5px currentColor; font-weight: 500; transition: background-color 200ms ease, color 200ms ease; }
   .btn-ghost:hover { background: var(--color-slate); color: #fff; box-shadow: inset 0 0 0 1.5px var(--color-slate); }
 
@@ -108,6 +116,10 @@ html.lenis, html.lenis body { height: auto; }
 
 /* Short laptop screens: tighten the booking card so the final section still fits one screen */
 @media (min-width: 1024px) and (max-height: 780px) {
+  [data-short-hide] { display: none; }
+  [data-calc='b'] .calc-card { padding: 1.1rem 1.5rem; }
+  [data-calc='b'] [data-chart] { margin-top: .9rem; }
+  #book .lg\:p-12 { padding-top: 2rem; padding-bottom: 2rem; }
   .screen { padding-top: 1.75rem !important; padding-bottom: 1.75rem !important; }
   [data-faces] img { width: 2.75rem; height: 2.75rem; }
   #book h2 { font-size: 3.4rem; }
@@ -122,7 +134,7 @@ html.lenis, html.lenis body { height: auto; }
 /* Designer credit tag: fixed bottom-left monogram that appears after the hero and opens on hover/focus */
 .credit { position: fixed; left: 1rem; bottom: 1rem; z-index: 30; display: inline-flex; align-items: center;
   padding: 0.3rem; border-radius: 999px; background: #fff; color: var(--color-slate);
-  box-shadow: 0 14px 34px -14px rgba(18,27,34,.45), 0 0 0 1px rgba(18,27,34,.06);
+  box-shadow: 0 14px 34px -14px rgba(11,18,36,.45), 0 0 0 1px rgba(11,18,36,.06);
   opacity: 0; translate: 0 1.5rem; pointer-events: none;
   transition: opacity .5s, translate .5s cubic-bezier(.2,.8,.2,1), background-color .35s, color .35s, bottom .5s cubic-bezier(.2,.8,.2,1); }
 .credit[data-on='true'] { opacity: 1; translate: 0 0; pointer-events: auto; }
@@ -142,3 +154,13 @@ html.lenis, html.lenis body { height: auto; }
   html[data-sticky-on='true'] .credit { bottom: 5.4rem; }
 }
 @media (prefers-reduced-motion: reduce) { .credit .mono svg { animation: none; } .credit { transition: opacity .2s; translate: 0 0; } }
+
+/* Price section: two layouts. A is the default; B shows with ?price=b in the address */
+html.price-b [data-calc='a'], html:not(.price-b) [data-calc='b'] { display: none; }
+.price-glow { background: radial-gradient(60% 55% at 85% 0%, rgba(47,91,234,.55), transparent 70%); }
+[data-term] [data-bar] { transition: height .6s cubic-bezier(.2,.8,.2,1), background-color .3s; }
+.term-range { -webkit-appearance: none; appearance: none; width: 100%; height: 2.25rem; background: transparent; cursor: pointer; }
+.term-range::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: var(--color-cobalt-wash); }
+.term-range::-moz-range-track { height: 6px; border-radius: 999px; background: var(--color-cobalt-wash); }
+.term-range::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -10px; border-radius: 999px; background: #fff; border: 7px solid var(--color-cobalt); box-shadow: 0 6px 16px -6px rgba(11,18,36,.5); }
+.term-range::-moz-range-thumb { width: 14px; height: 14px; border-radius: 999px; background: #fff; border: 7px solid var(--color-cobalt); }
