@@ -2,3 +2,7 @@ node_modules
 dist
 .astro
 .DS_Store
+.vercel
+.env
+.env.*
+npm-debug.log*
