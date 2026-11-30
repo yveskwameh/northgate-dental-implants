@@ -131,30 +131,6 @@ html.lenis, html.lenis body { height: auto; }
   .btn-primary::before, .btn-primary .arrow { transition: none; }
 }
 
-/* Designer credit tag: fixed bottom-left monogram that appears after the hero and opens on hover/focus */
-.credit { position: fixed; left: 1rem; bottom: 1rem; z-index: 30; display: inline-flex; align-items: center;
-  padding: 0.3rem; border-radius: 999px; background: #fff; color: var(--color-slate);
-  box-shadow: 0 14px 34px -14px rgba(11,18,36,.45), 0 0 0 1px rgba(11,18,36,.06);
-  opacity: 0; translate: 0 1.5rem; pointer-events: none;
-  transition: opacity .5s, translate .5s cubic-bezier(.2,.8,.2,1), background-color .35s, color .35s, bottom .5s cubic-bezier(.2,.8,.2,1); }
-.credit[data-on='true'] { opacity: 1; translate: 0 0; pointer-events: auto; }
-.credit .mono { position: relative; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 999px; flex-shrink: 0;
-  background: var(--color-slate); color: var(--color-cobalt-soft); font-family: var(--font-display); font-weight: 600; font-size: .82rem; letter-spacing: -.02em; transition: background-color .35s, color .35s; }
-.credit .mono svg { position: absolute; inset: -3px; width: calc(100% + 6px); height: calc(100% + 6px); animation: credit-spin 9s linear infinite; }
-.credit .more { display: grid; grid-template-columns: 0fr; transition: grid-template-columns .5s cubic-bezier(.2,.8,.2,1); }
-.credit .more > span { overflow: hidden; white-space: nowrap; display: inline-flex; align-items: center; gap: .7rem; }
-.credit .lbl { font-size: .8rem; line-height: 1.15; padding-left: .7rem; }
-.credit .more i { display: grid; place-items: center; width: 1.9rem; height: 1.9rem; margin-right: .2rem; border-radius: 999px; background: var(--color-cobalt); color: #fff; font-style: normal; flex-shrink: 0; }
-.credit:hover, .credit:focus-visible { background: var(--color-slate); color: #fff; }
-.credit:hover .more, .credit:focus-visible .more { grid-template-columns: 1fr; }
-.credit:hover .mono, .credit:focus-visible .mono { background: var(--color-cobalt); color: #fff; }
-@keyframes credit-spin { to { transform: rotate(360deg); } }
-@media (max-width: 1023px) {
-  .credit { left: .75rem; bottom: .75rem; }
-  html[data-sticky-on='true'] .credit { bottom: 5.4rem; }
-}
-@media (prefers-reduced-motion: reduce) { .credit .mono svg { animation: none; } .credit { transition: opacity .2s; translate: 0 0; } }
-
 /* Price section: two layouts. A is the default; B shows with ?price=b in the address */
 html.price-b [data-calc='a'], html:not(.price-b) [data-calc='b'] { display: none; }
 [data-term] [data-bar] { transition: height .6s cubic-bezier(.2,.8,.2,1), background-color .3s; }

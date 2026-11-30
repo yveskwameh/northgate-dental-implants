@@ -1,6 +1,6 @@
 // Hugeicons (free set, @hugeicons/core-free-icons) rendered to inline SVG at build time, so no icon JavaScript ships.
 import {
-  ArrowRight02Icon, ArrowUpRight01Icon, Call02Icon, Tick02Icon, Cancel01Icon, Add01Icon, Remove01Icon,
+  ArrowRight02Icon, Call02Icon, Tick02Icon, Cancel01Icon, Add01Icon, Remove01Icon,
   StarIcon, Invoice03Icon, PoundCircleIcon, FavouriteIcon, CheckmarkCircle02Icon, DentalToothIcon, SparklesIcon,
 } from '@hugeicons/core-free-icons';
 
@@ -8,7 +8,7 @@ type IconData = readonly (readonly [string, Record<string, unknown>])[];
 const kebab = (k: string) => k.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase());
 
 export const icons = {
-  arrow: ArrowRight02Icon, arrowUpRight: ArrowUpRight01Icon, call: Call02Icon, tick: Tick02Icon, close: Cancel01Icon,
+  arrow: ArrowRight02Icon, call: Call02Icon, tick: Tick02Icon, close: Cancel01Icon,
   plus: Add01Icon, minus: Remove01Icon, star: StarIcon, invoice: Invoice03Icon, pound: PoundCircleIcon,
   heart: FavouriteIcon, checkCircle: CheckmarkCircle02Icon, tooth: DentalToothIcon, sparkles: SparklesIcon,
 } as const;

@@ -310,11 +310,6 @@ export function initPage() {
     setTimeout(() => ScrollTrigger.refresh(), 520);
   }));
 
-  // ---------- Designer tag: shows once the hero is scrolled past, so it never sits on the hero content ----------
-  const credit = document.querySelector<HTMLElement>('[data-credit]');
-  const heroEl = document.querySelector('[data-hero-type]')?.closest('.screen');
-  if (credit && heroEl) new IntersectionObserver(([e]) => (credit.dataset.on = String(!e.isIntersecting)), { threshold: 0.15 }).observe(heroEl);
-
   // ---------- Sticky mobile CTA ----------
   const sticky = $('[data-sticky]');
   const vis = new Map<Element, boolean>();
@@ -322,7 +317,6 @@ export function initPage() {
     es.forEach((e) => vis.set(e.target, e.isIntersecting));
     const hide = [...vis.values()].some(Boolean);
     sticky.classList.toggle('translate-y-[120%]', hide);
-    document.documentElement.dataset.stickyOn = String(!hide);
   }, { threshold: 0.1 });
   [$('[data-hero-cta]'), $('#book')].forEach((el) => { vis.set(el, el === $('[data-hero-cta]')); io.observe(el); });
 
