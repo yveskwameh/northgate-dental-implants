@@ -522,12 +522,12 @@ const description = 'Free implant consultation and 3D scan at Northgate Dental S
 
     <!-- 10. FINAL CTA. Booking panel floating over a full-bleed photo (Healthcare website UI pin on Pinterest), plus tappable
          day tiles for the next three free consultations ("Let's Design Your Dream Space" booking pin). -->
-    <section class="screen py-6 lg:py-8 bg-white" aria-labelledby="final-title" id="book">
-      <div class="wrap w-full">
-        <div class="relative isolate overflow-hidden rounded-[2rem] bg-slate" data-final>
+    <section class="screen bg-slate py-0 sm:bg-white sm:py-6 lg:py-8" aria-labelledby="final-title" id="book">
+      <div class="wrap w-full max-sm:flex max-sm:flex-1 max-sm:self-stretch max-sm:px-0">
+        <div class="relative isolate w-full overflow-hidden bg-slate sm:rounded-[2rem]" data-final>
           <img src={img(IMG.couple, 1600, 1000)} srcset={set(IMG.couple, [700, 1100, 1600], 0.625)} sizes="(min-width: 1280px) 75rem, calc(100vw - 40px)" width="1600" height="1000" loading="lazy" decoding="async" alt="" class="absolute inset-0 -z-10 h-full w-full scale-110 object-cover" data-final-img />
           <div class="absolute inset-0 -z-10 bg-ink/75 lg:bg-transparent lg:bg-[linear-gradient(90deg,rgba(11,18,36,0.94)_0%,rgba(11,18,36,0.82)_45%,rgba(11,18,36,0.35)_100%)]" aria-hidden="true"></div>
-          <div class="grid gap-8 px-3 py-6 sm:p-10 lg:grid-cols-12 lg:items-center lg:gap-10 lg:p-12 text-white">
+          <div class="grid gap-8 px-4 py-12 sm:p-10 lg:grid-cols-12 lg:items-center lg:gap-10 lg:p-12 text-white">
             <div class="px-2 sm:px-0 lg:col-span-6">
               <h2 id="final-title" class="text-step-5 lg:text-[clamp(3rem,4.6vw,4.6rem)] lg:leading-[0.96]" data-anim="words">Find out what your new smile will cost.</h2>
               <p class="mt-4 max-w-[46ch] text-mist" data-anim="rise">Your free consultation and 3D scan are worth £270. You leave with a fixed price in writing, and there is no obligation to go ahead.</p>
