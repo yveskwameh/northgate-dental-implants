@@ -157,7 +157,6 @@ html.lenis, html.lenis body { height: auto; }
 
 /* Price section: two layouts. A is the default; B shows with ?price=b in the address */
 html.price-b [data-calc='a'], html:not(.price-b) [data-calc='b'] { display: none; }
-.price-glow { background: radial-gradient(60% 55% at 85% 0%, rgba(47,91,234,.55), transparent 70%); }
 [data-term] [data-bar] { transition: height .6s cubic-bezier(.2,.8,.2,1), background-color .3s; }
 .term-range { -webkit-appearance: none; appearance: none; width: 100%; height: 2.25rem; background: transparent; cursor: pointer; }
 .term-range::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: var(--color-cobalt-wash); }
