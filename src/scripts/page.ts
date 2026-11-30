@@ -150,9 +150,9 @@ export function initPage() {
   const days = nextDays(3);
   $$<HTMLButtonElement>('[data-day]').forEach((b) => {
     const d = days[Number(b.dataset.day)];
-    $('[data-day-name]', b).textContent = d.toLocaleDateString('en-GB', { weekday: 'long' });
+    $('[data-day-name]', b).innerHTML = `<span class="sm:hidden">${d.toLocaleDateString('en-GB', { weekday: 'short' })}</span><span class="hidden sm:inline">${d.toLocaleDateString('en-GB', { weekday: 'long' })}</span>`;
     $('[data-day-num]', b).textContent = String(d.getDate());
-    $('[data-day-mon]', b).textContent = d.toLocaleDateString('en-GB', { month: 'long' });
+    $('[data-day-mon]', b).innerHTML = `<span class="sm:hidden">${d.toLocaleDateString('en-GB', { month: 'short' })}</span><span class="hidden sm:inline">${d.toLocaleDateString('en-GB', { month: 'long' })}</span>`;
     b.setAttribute('aria-label', `Prefer ${d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}`);
     b.addEventListener('click', () => {
       const on = b.getAttribute('aria-pressed') !== 'true';
@@ -160,7 +160,7 @@ export function initPage() {
       if (!finalForm) return;
       const label = fmtDay(d);
       $<HTMLInputElement>('[name="day"]', finalForm).value = on ? label : '';
-      $('[data-slot-label]', finalForm).textContent = on ? 'Your preferred day:' : 'Next free consultation:';
+      $('[data-slot-label]', finalForm).innerHTML = on ? 'Preferred day:' : '<span class="min-[400px]:hidden">Next free visit:</span><span class="hidden min-[400px]:inline">Next free consultation:</span>';
       $('[data-next-slot]', finalForm).textContent = on ? label : slot;
       if (on) track('booking_day', { day: label });
       if (on && !reduced) gsap.fromTo(finalForm, { y: 0 }, { y: -6, duration: 0.18, yoyo: true, repeat: 1, ease: 'power2.out' });

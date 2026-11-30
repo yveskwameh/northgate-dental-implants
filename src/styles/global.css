@@ -139,3 +139,12 @@ html.price-b [data-calc='a'], html:not(.price-b) [data-calc='b'] { display: none
 .term-range::-moz-range-track { height: 6px; border-radius: 999px; background: var(--color-cobalt-wash); }
 .term-range::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -10px; border-radius: 999px; background: #fff; border: 7px solid var(--color-cobalt); box-shadow: 0 6px 16px -6px rgba(11,18,36,.5); }
 .term-range::-moz-range-thumb { width: 14px; height: 14px; border-radius: 999px; background: #fff; border: 7px solid var(--color-cobalt); }
+
+/* Phones: buttons never wrap; a little less padding and size so labels fit on one line */
+.btn-primary, .btn-ghost { white-space: nowrap; }
+@media (max-width: 639px) {
+  .btn-primary { min-height: 3.25rem; padding: 0 1.15rem; gap: .55rem; font-size: 1rem; }
+  .btn-primary .arrow { width: 1.75rem; height: 1.75rem; }
+  .tooth-row { gap: 0; }
+  .tooth-row svg { width: 11px; height: 11px; }
+}
